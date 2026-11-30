@@ -1,0 +1,234 @@
+{
+  "text": {
+    "required": true,
+    "tokens": [
+      "--text-primary",
+      "--text-secondary",
+      "--text-disabled",
+      "--text-contrast"
+    ],
+    "why": "Body and heading color. Without the full set an agent reaches for a primitive gray and the hierarchy drifts per screen."
+  },
+  "links": {
+    "required": true,
+    "tokens": [
+      "--links-enabled",
+      "--links-pressed",
+      "--links-disabled",
+      "--links-contrast"
+    ],
+    "why": "Links are styled differently from buttons in every pack here; missing states get invented inline."
+  },
+  "surface": {
+    "required": true,
+    "tokens": [
+      "--background-default",
+      "--background-off-white",
+      "--background-backdrop",
+      "--background-paper-elevation",
+      "--surface-divider"
+    ],
+    "why": "Page, inset, scrim, elevated card, and rule. Anything layered has nowhere to come from without these."
+  },
+  "primary": {
+    "required": true,
+    "tokens": [
+      "--primary-lightest",
+      "--primary-light",
+      "--primary-main",
+      "--primary-dark",
+      "--primary-darkest",
+      "--primary-contrast",
+      "--primary-interaction-hover",
+      "--primary-interaction-selected"
+    ],
+    "why": "The accent plus its hover and selected overlays. Missing overlays are why interaction states get hand-mixed alphas."
+  },
+  "status": {
+    "required": true,
+    "tokens": [
+      "--status-error-light",
+      "--status-error-main",
+      "--status-error-dark",
+      "--status-error-contrast",
+      "--status-warning-light",
+      "--status-warning-main",
+      "--status-warning-dark",
+      "--status-warning-contrast",
+      "--status-success-light",
+      "--status-success-main",
+      "--status-success-dark",
+      "--status-success-contrast",
+      "--status-info-light",
+      "--status-info-main",
+      "--status-info-dark",
+      "--status-info-contrast"
+    ],
+    "why": "Error, warning, success, and info each need a fill, a text-safe tone, and a contrast color to sit on."
+  },
+  "shadow": {
+    "required": true,
+    "tokens": [
+      "--shadow-default-weak",
+      "--shadow-default-strong"
+    ],
+    "why": "Elevation needs a shadow color the pack owns; a hand-written rgba is the usual substitute."
+  },
+  "focus": {
+    "required": true,
+    "tokens": [
+      "--focus-ring-color",
+      "--focus-ring-width",
+      "--focus-ring-offset"
+    ],
+    "why": "CLAUDE.md requires visible focus on everything focusable (WCAG 2.2 AA), and a ring cannot be built from tokens that do not exist."
+  },
+  "chart": {
+    "required": true,
+    "tokens": [
+      "--chart-1",
+      "--chart-2",
+      "--chart-3",
+      "--chart-4",
+      "--chart-5"
+    ],
+    "why": "Any categorical series needs colors that are not the status hues, which already carry meaning."
+  },
+  "motion": {
+    "required": true,
+    "tokens": [
+      "--ease-standard",
+      "--ease-emphasized",
+      "--duration-fast",
+      "--duration-base",
+      "--duration-slow"
+    ],
+    "why": "Transitions are part of a design here, so the curve and the duration are pack decisions, not per-prototype guesses."
+  },
+  "layout": {
+    "required": true,
+    "tokens": [
+      "--radius-none",
+      "--radius-sm",
+      "--radius-md",
+      "--radius-lg",
+      "--radius-rounded",
+      "--spacing-none",
+      "--spacing-2xs",
+      "--spacing-xs",
+      "--spacing-sm",
+      "--spacing-md",
+      "--spacing-lg",
+      "--spacing-xl",
+      "--spacing-2xl",
+      "--spacing-3xl",
+      "--spacing-4xl",
+      "--spacing-5xl"
+    ],
+    "why": "The spacing and radius scale. Without it every gap is a raw rem, which the tokens-only rule forbids."
+  },
+  "type": {
+    "required": true,
+    "tokens": [
+      "--font-family",
+      "--title-xxl-font-size",
+      "--title-xxl-font-weight",
+      "--title-xxl-line-height",
+      "--title-xl-font-size",
+      "--title-xl-font-weight",
+      "--title-xl-line-height",
+      "--title-lg-font-size",
+      "--title-lg-font-weight",
+      "--title-lg-line-height",
+      "--title-md-font-size",
+      "--title-md-font-weight",
+      "--title-md-line-height",
+      "--title-sm-font-size",
+      "--title-sm-font-weight",
+      "--title-sm-line-height",
+      "--body-regular-font-size",
+      "--body-regular-font-weight",
+      "--body-regular-line-height",
+      "--body-medium-font-size",
+      "--body-medium-font-weight",
+      "--body-medium-line-height",
+      "--body-bold-font-size",
+      "--body-bold-font-weight",
+      "--body-bold-line-height",
+      "--small-regular-font-size",
+      "--small-regular-font-weight",
+      "--small-regular-line-height",
+      "--small-medium-font-size",
+      "--small-medium-font-weight",
+      "--small-medium-line-height",
+      "--small-bold-font-size",
+      "--small-bold-font-weight",
+      "--small-bold-line-height",
+      "--caption-regular-font-size",
+      "--caption-regular-font-weight",
+      "--caption-regular-line-height",
+      "--caption-medium-font-size",
+      "--caption-medium-font-weight",
+      "--caption-medium-line-height",
+      "--caption-bold-font-size",
+      "--caption-bold-font-weight",
+      "--caption-bold-line-height",
+      "--overline-font-size",
+      "--overline-font-weight",
+      "--overline-line-height"
+    ],
+    "why": "The shared type scale. This is the intersection of the packs; a pack may carry more roles, never fewer."
+  },
+  "dark-mode": {
+    "required": true,
+    "selector": ":root[data-theme=\"dark\"], .dark",
+    "tokens": [
+      "--text-primary",
+      "--text-secondary",
+      "--text-disabled",
+      "--text-contrast",
+      "--links-enabled",
+      "--links-pressed",
+      "--links-disabled",
+      "--links-contrast",
+      "--background-default",
+      "--background-off-white",
+      "--background-backdrop",
+      "--background-paper-elevation",
+      "--surface-divider",
+      "--primary-lightest",
+      "--primary-light",
+      "--primary-main",
+      "--primary-dark",
+      "--primary-darkest",
+      "--primary-contrast",
+      "--primary-interaction-hover",
+      "--primary-interaction-selected",
+      "--status-error-light",
+      "--status-error-main",
+      "--status-error-dark",
+      "--status-error-contrast",
+      "--status-warning-light",
+      "--status-warning-main",
+      "--status-warning-dark",
+      "--status-warning-contrast",
+      "--status-success-light",
+      "--status-success-main",
+      "--status-success-dark",
+      "--status-success-contrast",
+      "--status-info-light",
+      "--status-info-main",
+      "--status-info-dark",
+      "--status-info-contrast",
+      "--focus-ring-color",
+      "--focus-ring-width",
+      "--focus-ring-offset",
+      "--chart-1",
+      "--chart-2",
+      "--chart-3",
+      "--chart-4",
+      "--chart-5"
+    ],
+    "why": "Every prototype ships light and dark. A pack with no dark values forces a prototype to invent them or hardcode one theme."
+  }
+}
