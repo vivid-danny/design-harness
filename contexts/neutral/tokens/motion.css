@@ -1,0 +1,13 @@
+/**
+ * Motion. Minted for this pack from the curves the prototype playground had to
+ * invent for itself. Smooth deceleration, no overshoot, per design-quality.md.
+ * Every transition must still be neutralized under prefers-reduced-motion.
+ */
+
+:root {
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-emphasized: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+}
