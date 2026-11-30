@@ -15,6 +15,7 @@ from contexts.lint_packs import (
     load_roles,
     main,
     packs,
+    parse_coverage,
 )
 
 CONTEXTS = Path(__file__).resolve().parent
@@ -53,17 +54,61 @@ class TestAuditPack(unittest.TestCase):
     def test_complete_fixture_has_no_findings(self):
         self.assertEqual(audit_pack(FIXTURES / "complete", ROLES), [])
 
-    def test_reports_each_missing_token_once_per_group_that_requires_it(self):
+    def test_names_every_missing_token_in_the_group_finding(self):
         found = audit_pack(FIXTURES / "no-focus", ROLES)
-        self.assertEqual({f.token for f in found}, set(ROLES["focus"]["tokens"]))
-        # A color token is required twice: by its own group and by dark-mode.
-        self.assertEqual({f.group for f in found}, {"focus", "dark-mode"})
-        self.assertEqual(len(found), 2 * len(ROLES["focus"]["tokens"]))
+        focus = next(f for f in found if f.group == "focus")
+        self.assertEqual(focus.kind, "undeclared")
+        self.assertEqual(set(focus.tokens), set(ROLES["focus"]["tokens"]))
         self.assertTrue(all(isinstance(f, Finding) for f in found))
 
     def test_extra_tokens_are_not_a_finding(self):
         # vivid-web carries type roles neutral does not; a superset is fine.
         self.assertEqual(audit_pack(FIXTURES / "complete", {"type": ROLES["type"]}), [])
+
+
+class TestParseCoverage(unittest.TestCase):
+    def test_reads_group_and_reason(self):
+        md = "## Token coverage\n\n- `focus` - VSDS defines no focus token yet.\n"
+        self.assertEqual(parse_coverage(md), {"focus": "VSDS defines no focus token yet."})
+
+    def test_stops_at_the_next_heading(self):
+        md = (
+            "## Token coverage\n\n- `focus` - a real reason that is long enough.\n\n"
+            "## Assets\n\n- `chart` - this line belongs to another section.\n"
+        )
+        self.assertEqual(list(parse_coverage(md)), ["focus"])
+
+    def test_no_section_is_no_declarations(self):
+        self.assertEqual(parse_coverage("# A pack\n\nNothing here.\n"), {})
+
+
+class TestDeclaredAbsent(unittest.TestCase):
+    def test_declared_group_is_not_a_finding(self):
+        self.assertEqual(audit_pack(FIXTURES / "declared", ROLES), [])
+
+    def test_undeclared_group_is_reported_as_undeclared(self):
+        found = audit_pack(FIXTURES / "no-focus", ROLES)
+        self.assertTrue(found)
+        self.assertTrue(all(f.kind == "undeclared" for f in found))
+
+    def test_one_finding_per_group_not_per_token(self):
+        found = audit_pack(FIXTURES / "no-focus", ROLES)
+        self.assertEqual([f.group for f in found], ["focus"])
+
+    def test_dark_mode_only_asks_for_colors_the_pack_defines(self):
+        # no-focus has no --focus-ring-* in either selector. That is one finding,
+        # against focus, not a second one against dark-mode.
+        found = audit_pack(FIXTURES / "no-focus", ROLES)
+        self.assertNotIn("dark-mode", [f.group for f in found])
+
+    def test_declaring_a_group_that_is_fully_defined_is_stale(self):
+        found = audit_pack(FIXTURES / "stale", ROLES)
+        self.assertEqual([f.kind for f in found], ["stale-declaration"])
+        self.assertEqual(found[0].group, "focus")
+
+    def test_a_too_short_reason_does_not_count_as_declared(self):
+        found = audit_pack(FIXTURES / "terse", ROLES)
+        self.assertEqual([f.kind for f in found], ["undeclared"])
 
 
 class TestLoadRoles(unittest.TestCase):

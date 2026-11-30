@@ -28,6 +28,9 @@ CONTEXTS = Path(__file__).resolve().parent
 DEFAULT_ROLES = CONTEXTS / "roles.json"
 
 COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
+COVERAGE_HEADING = re.compile(r"^##+\s*Token coverage\s*$", re.MULTILINE | re.IGNORECASE)
+COVERAGE_ENTRY = re.compile(r"^-\s*`([a-z0-9-]+)`\s*[-:\u2014]\s*(.+?)\s*$", re.MULTILINE)
+NEXT_HEADING = re.compile(r"^##", re.MULTILINE)
 DECLARATION = re.compile(r"^[^\S\n]*(--[a-z0-9-]+)[^\S\n]*:", re.MULTILINE)
 MIN_REASON = 20
 
@@ -35,9 +38,10 @@ MIN_REASON = 20
 class Finding(NamedTuple):
     pack: str
     group: str
-    token: str
+    tokens: tuple[str, ...]
     kind: str
     why: str
+    reason: str = ""
 
 
 def load_roles(path: Path = DEFAULT_ROLES) -> dict:
@@ -72,6 +76,21 @@ def declared_tokens(css: str, selector: str = ":root") -> set[str]:
     return found
 
 
+def parse_coverage(design_md: str) -> dict[str, str]:
+    """Groups a pack's design.md declares absent, mapped to the stated reason.
+
+    The section is "## Token coverage", one "- `group` - reason" line per group.
+    Everything after the next heading belongs to another section.
+    """
+    start = COVERAGE_HEADING.search(design_md)
+    if not start:
+        return {}
+    rest = design_md[start.end():]
+    end = NEXT_HEADING.search(rest)
+    section = rest[: end.start()] if end else rest
+    return {m.group(1): m.group(2).strip() for m in COVERAGE_ENTRY.finditer(section)}
+
+
 def pack_css(pack: Path) -> str:
     """Every token stylesheet in the pack, concatenated."""
     return "\n".join(
@@ -88,18 +107,43 @@ def packs(contexts_dir: Path = CONTEXTS) -> list[Path]:
 
 
 def audit_pack(pack: Path, roles: dict) -> list[Finding]:
-    """Findings for one pack: a token in a required group that it does not define."""
+    """Findings for one pack, one per role group.
+
+    A group is satisfied by defining every token in it, or by a `## Token coverage`
+    entry in design.md giving a real reason. `undeclared` is a group that is
+    neither; `stale-declaration` is a group declared absent that the pack in fact
+    defines in full, which is a declaration outliving the fix.
+
+    The dark-mode group asks only for colors the pack defines in light. A pack
+    that does not define a color at all has one finding against that color's own
+    group, not a second one here.
+    """
     css = pack_css(pack) if (pack / "tokens").is_dir() else ""
+    design = pack / "design.md"
+    declared = parse_coverage(design.read_text()) if design.is_file() else {}
+    light = declared_tokens(css)
+
     findings: list[Finding] = []
     for group, spec in roles.items():
         if not spec.get("required", True):
             continue
-        present = declared_tokens(css, spec.get("selector", ":root"))
-        for token in spec["tokens"]:
-            if token not in present:
-                findings.append(
-                    Finding(pack.name, group, token, "missing", spec["why"])
-                )
+        selector = spec.get("selector", ":root")
+        required = spec["tokens"]
+        if selector != ":root":
+            required = [t for t in required if t in light]
+        present = light if selector == ":root" else declared_tokens(css, selector)
+        missing = tuple(t for t in required if t not in present)
+        reason = declared.get(group, "")
+        is_declared = len(reason) >= MIN_REASON
+
+        if is_declared and not missing and required:
+            findings.append(
+                Finding(pack.name, group, (), "stale-declaration", spec["why"], reason)
+            )
+        elif missing and not is_declared:
+            findings.append(
+                Finding(pack.name, group, missing, "undeclared", spec["why"], reason)
+            )
     return findings
 
 
@@ -140,14 +184,16 @@ def report(findings: list[Finding], selected: list[Path]) -> None:
     if not findings:
         print(f"{len(selected)} pack(s) checked, every required role defined.")
         return
-    by_pack_group: dict[tuple[str, str], list[Finding]] = {}
     for f in findings:
-        by_pack_group.setdefault((f.pack, f.group), []).append(f)
-    for (pack, group), group_findings in by_pack_group.items():
-        tokens = ", ".join(f.token for f in group_findings)
-        print(f"{pack} · {group} · {group_findings[0].kind}")
-        print(f"    {tokens}")
-        print(f"    {group_findings[0].why}")
+        print(f"{f.pack} · {f.group} · {f.kind}")
+        if f.kind == "stale-declaration":
+            print("    declared absent in design.md, but every token is defined. "
+                  "Remove the Token coverage entry.")
+        else:
+            print(f"    {', '.join(f.tokens)}")
+            print(f"    {f.why}")
+            print("    Define these, or declare the group in design.md under "
+                  "'## Token coverage' with a reason.")
     print(f"\n{len(findings)} finding(s) across {len({f.pack for f in findings})} pack(s).")
 
 
