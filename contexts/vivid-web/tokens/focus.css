@@ -1,0 +1,19 @@
+/**
+ * Focus ring. Hand-written, not part of the Athena token export.
+ *
+ * Source: vivid-web-athena `docs/rules/accessibility.md` ("Use
+ * `outline: 2px solid currentColor; outline-offset: 2px;` as the baseline focus
+ * style"), applied verbatim across Athena's components, for example
+ * `src/components/shared/social-login-button/styles.module.scss`. These tokens
+ * encode that existing baseline rather than inventing a ring. 2px is written as
+ * 0.125rem to match the rem convention in `layout.css`.
+ *
+ * currentColor is deliberate: it keeps the ring legible on magenta, white, and
+ * dark surfaces without a token per background, and it is what production does.
+ */
+
+:root {
+  --focus-ring-color: currentColor;
+  --focus-ring-width: 0.125rem;
+  --focus-ring-offset: 0.125rem;
+}

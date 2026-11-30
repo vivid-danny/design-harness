@@ -78,6 +78,11 @@ class TestParseCoverage(unittest.TestCase):
         )
         self.assertEqual(list(parse_coverage(md)), ["focus"])
 
+    def test_finds_a_numbered_heading(self):
+        # Both real packs number their sections.
+        md = "## 9. Token coverage\n\n- `chart` - VSDS defines no chart palette.\n"
+        self.assertEqual(list(parse_coverage(md)), ["chart"])
+
     def test_no_section_is_no_declarations(self):
         self.assertEqual(parse_coverage("# A pack\n\nNothing here.\n"), {})
 
@@ -109,6 +114,14 @@ class TestDeclaredAbsent(unittest.TestCase):
     def test_a_too_short_reason_does_not_count_as_declared(self):
         found = audit_pack(FIXTURES / "terse", ROLES)
         self.assertEqual([f.kind for f in found], ["undeclared"])
+
+
+class TestDarkOnly(unittest.TestCase):
+    def test_dark_only_token_does_not_satisfy_the_light_group(self):
+        found = audit_pack(FIXTURES / "dark-only", ROLES)
+        self.assertTrue(found)
+        self.assertIn("text", [f.group for f in found])
+        self.assertIn("--text-primary", next(f for f in found if f.group == "text").tokens)
 
 
 class TestLoadRoles(unittest.TestCase):

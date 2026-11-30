@@ -32,6 +32,7 @@ Files in `tokens/`. Import the `.css` files; don't hardcode the values below.
 | Semantic colors | `tokens/semantic-colors.css` | `--text-*`, `--links-*`, `--surface-*`, `--primary-*`, `--secondary-*`, `--tertiary-*`, `--background-*`, `--status-*`, `--shadow-*`, `--transparencies-*` |
 | Primitive colors | `tokens/primitive-colors.css` | `--gray-*`, `--magenta-*`, `--blue-*`, ... (prefer semantic) |
 | Spacing and radius | `tokens/layout.css` | `--spacing-*`, `--radius-*` |
+| Focus ring | `tokens/focus.css` | `--focus-ring-color`, `--focus-ring-width`, `--focus-ring-offset` (hand-written, not in the Athena export) |
 | Type scale | `tokens/typography.css` | `--font-family`, `--{role}-font-size`, `-font-weight`, `-line-height`; see section 3 |
 | Breakpoints, elevation, z-index | `tokens/scss/` | SCSS only (`$breakpoint-*`, `$elevation-*`, `$z-index-*`) |
 
@@ -126,7 +127,7 @@ There is no "Good" tier. Exactly 10.0 is reserved for the single best deal, usua
 ## 6. Accessibility
 
 The baseline in `AGENTS.md` applies. Specific to this product:
-- Visible focus: `outline: 2px solid currentColor; outline-offset: 2px`. Never `outline: none` without a replacement.
+- Visible focus: build it from `--focus-ring-color` / `--focus-ring-width` / `--focus-ring-offset` in `tokens/focus.css`, which resolve to Athena's baseline `outline: 2px solid currentColor; outline-offset: 2px`. Never `outline: none` without a replacement.
 - Native controls use `disabled`. Only custom focusable controls use `aria-disabled`. Never both.
 - Selected state must be distinguishable without perceiving hue.
 
@@ -140,7 +141,15 @@ The baseline in `AGENTS.md` applies. Specific to this product:
 
 **Extra-bold weight.** The type scale uses weight 800 for title-lg/xl/xxl, but the only faces in `assets/fonts/` are Regular (400), Medium (500), Bold (700), and Black (900). Treat 800 as Black: declare Black at `font-weight: 900` and let CSS font matching resolve an 800 request to the heavier face. Unconfirmed with the design system team, so keep using the 800 value from the type scale rather than hardcoding 900.
 
-## 9. Reference set
+## 9. Token coverage
+
+Groups in `../roles.json` this pack does not define, and what to do instead. `python3 contexts/lint_packs.py` fails on a gap that isn't listed here, so a group leaves this list only when the pack actually defines it.
+
+- `dark-mode` - VSDS and the Athena export have no dark theme. Vivid Seats Web ships light only. Don't invent dark values; if a brief needs a dark surface, ask for real material first.
+- `chart` - no categorical chart palette exists in VSDS or Athena. For a one-off chart, use `neutral`'s `--chart-1`…`5` and say in the handoff that the palette is borrowed and unapproved. Never repurpose `--status-*` hues, which already mean something.
+- `motion` - no motion tokens. Athena's de facto curve is `cubic-bezier(0.4, 0, 0.2, 1)` (MUI's standard easing) at 0.3s to 0.4s, used across checkout and the progress stepper. Use those values and name them as observed-from-code, not as tokens.
+
+## 10. Reference set
 
 For `gather-references`. Ring order and the bias rules live in that skill; this is who the rings contain for this product.
 
@@ -148,6 +157,6 @@ For `gather-references`. Ring order and the bias rules live in that skill; this 
 
 **Adjacent:** travel and event booking (airline seat selection, hotel, OpenTable, Resy), commerce checkout (Amazon, Shopify storefronts, DoorDash), anything with a fee breakdown the user has to accept.
 
-## 10. Not covered yet
+## 11. Not covered yet
 
-Page layouts (performer, checkout, event and seat map), motion tokens, and map colors. Add when a project needs them.
+Page layouts (performer, checkout, event and seat map) and map colors. Add when a project needs them. Token-level gaps are in section 9, not here.

@@ -28,7 +28,9 @@ CONTEXTS = Path(__file__).resolve().parent
 DEFAULT_ROLES = CONTEXTS / "roles.json"
 
 COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
-COVERAGE_HEADING = re.compile(r"^##+\s*Token coverage\s*$", re.MULTILINE | re.IGNORECASE)
+COVERAGE_HEADING = re.compile(
+    r"^##+\s*(?:\d+\.\s*)?Token coverage\s*$", re.MULTILINE | re.IGNORECASE
+)
 COVERAGE_ENTRY = re.compile(r"^-\s*`([a-z0-9-]+)`\s*[-:\u2014]\s*(.+?)\s*$", re.MULTILINE)
 NEXT_HEADING = re.compile(r"^##", re.MULTILINE)
 DECLARATION = re.compile(r"^[^\S\n]*(--[a-z0-9-]+)[^\S\n]*:", re.MULTILINE)

@@ -63,7 +63,7 @@ No `subtitle-*` and no `footnote-*`. Both exist in `vivid-web` to serve marketin
 The baseline in `AGENTS.md` applies, WCAG 2.2 AA. Specific to this pack:
 
 - **Contrast is checked, not assumed.** Every `main` and text value in section 1 clears 4.5:1 on `--background-default`: text-primary 16.9, text-secondary 7.7, primary-main 6.7, error 5.9, warning 5.0, success 6.2. `--text-disabled` is 2.8 and is only valid on inactive controls, which WCAG 1.4.3 exempts. Don't use it for low-emphasis live text.
-- Visible focus: `outline: 2px solid currentColor; outline-offset: 2px`. Never `outline: none` without a replacement.
+- Visible focus: build it from `--focus-ring-color` / `--focus-ring-width` / `--focus-ring-offset`, which resolve to `outline: 2px solid currentColor; outline-offset: 2px`. Never `outline: none` without a replacement.
 - Native controls use `disabled`. Only custom focusable controls use `aria-disabled`. Never both.
 - Selected state must be distinguishable without perceiving hue. With one accent against a grayscale this matters more here than in a multi-hue pack, so pair the accent with weight, a border, or an icon.
 
