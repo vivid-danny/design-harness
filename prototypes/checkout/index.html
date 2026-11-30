@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Order (throwaway prototype)</title>
+<style>
+  /* THROWAWAY: raw hex on purpose. Not production code. */
+  @font-face { font-family: 'GT Walsheim'; font-weight: 400; src: url('../../contexts/vivid-web/assets/fonts/GT-Walsheim-Regular.woff2') format('woff2'); }
+  @font-face { font-family: 'GT Walsheim'; font-weight: 500; src: url('../../contexts/vivid-web/assets/fonts/GT-Walsheim-Medium.woff2') format('woff2'); }
+  @font-face { font-family: 'GT Walsheim'; font-weight: 700; src: url('../../contexts/vivid-web/assets/fonts/GT-Walsheim-Bold.woff2') format('woff2'); }
+  @font-face { font-family: 'GT Walsheim'; font-weight: 900; src: url('../../contexts/vivid-web/assets/fonts/GT-Walsheim-Black.woff2') format('woff2'); }
+
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: 'GT Walsheim', Poppins, Helvetica, Arial, sans-serif; color: #04092c; background: #fff; font-size: 14px; line-height: 21px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  img { display: block; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+  .dash { border: 0; border-top: 1px dashed #d3d3dc; width: 100%; }
+  .b16 { font-size: 16px; line-height: 24px; font-weight: 700; }
+  .secondary { color: #717488; }
+
+  /* header */
+  .header { border-bottom: 1px solid #efeff6; padding: 24px 16px; }
+  .header-in { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .timer { display: flex; align-items: center; gap: 8px; border: 1px solid #d3d3dc; border-radius: 4px; padding: 4px 4px 4px 8px; font-size: 16px; line-height: 24px; font-weight: 700; }
+  .timer img { width: 16px; height: 16px; }
+  .timer .sec { width: 28px; text-align: center; }
+
+  /* layout */
+  main { padding: 8px 16px 24px; }
+  .container { max-width: 1200px; margin: 0 auto; display: flex; gap: 56px; align-items: flex-start; }
+  .left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+  .side { width: 360px; flex: none; display: flex; flex-direction: column; gap: 24px; }
+  .page-title { font-size: 24px; line-height: 30px; font-weight: 900; }
+
+  /* contact */
+  .contact-row { display: flex; align-items: center; gap: 4px; }
+  .contact-row .email { flex: 1; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .btn-outline { min-height: 32px; padding: 4px 12px; border: 1px solid #d3d3dc; background: #fff; border-radius: 4px; }
+  .btn-outline:hover { background: #f6f6fb; }
+
+  /* payment list */
+  .pay-list { border: 1px solid #d3d3dc; border-radius: 4px; overflow: hidden; margin-top: 8px; }
+  .pay-row { display: flex; align-items: center; gap: 8px; padding: 16px; border-bottom: 1px solid #d3d3dc; cursor: pointer; }
+  .pay-row:last-child { border-bottom: 0; }
+  .pay-row:hover { background: #f6f6fb; }
+  .pay-row .ico { margin-left: 8px; width: 32px; height: 20px; position: relative; flex: none; }
+  .pay-row .ico img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pay-row .lbl { flex: 1; }
+
+  /* radio */
+  .radio { appearance: none; width: 20px; height: 20px; flex: none; border: 1.5px solid #717488; border-radius: 50%; background: #fff; display: grid; place-content: center; cursor: pointer; margin: 0; }
+  .radio::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #ce3197; transform: scale(0); transition: transform .12s; }
+  .radio:checked { border-color: #ce3197; }
+  .radio:checked::after { transform: scale(1); }
+
+  /* insurance */
+  .ins-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ins-head h2 { flex: 1; font-size: 20px; line-height: 25px; font-weight: 700; text-transform: uppercase; }
+  .ins-head img { width: 100px; height: 25px; flex: none; }
+  .ins { display: flex; flex-direction: column; gap: 16px; font-size: 16px; line-height: 24px; }
+  .ins-opt { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 4px; border: 1px solid transparent; cursor: pointer; }
+  .ins-opt.on { background: #f5f5f5; border-color: #a0a2b3; }
+  .ins-opt b { font-weight: 700; }
+  .disclosure { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 18px; color: #717488; background: none; border: 0; text-align: left; padding: 0; }
+  .disclosure .clip { flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .disclosure.open .clip { display: block; }
+  .disclosure .lnk { color: #ce3197; font-weight: 700; }
+  .disclosure img { width: 20px; height: 20px; flex: none; transition: transform .15s; }
+  .disclosure.open img { transform: rotate(180deg); }
+
+  /* CTA */
+  .cta { display: flex; flex-direction: column; gap: 16px; }
+  .buy { min-height: 48px; border: 0; border-radius: 4px; font-size: 16px; line-height: 24px; padding: 12px 24px; background: #f6f6fb; color: #a0a2b3; cursor: not-allowed; }
+  .buy:not(:disabled) { background: #ce3197; color: #fff; font-weight: 700; cursor: pointer; }
+  .buy:not(:disabled):hover { background: #8f1564; }
+  .legal { font-size: 12px; line-height: 18px; color: #474b5e; }
+  .legal a, .link { color: #ce3197; text-decoration: none; }
+  .legal a:hover { text-decoration: underline; }
+
+  /* summary pieces */
+  .gallery { position: relative; height: 210px; border-radius: 4px; overflow: hidden; }
+  .gallery > img { width: 100%; height: 100%; object-fit: cover; }
+  .score { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 4px; padding: 4px 8px 4px 4px; height: 32px; font-weight: 500; position: absolute; left: 8px; bottom: 8px; }
+  .score.flat { position: static; background: none; padding: 0; height: auto; }
+  .score .n { width: 32px; height: 21px; border-radius: 4px; display: grid; place-items: center; font-size: 12px; line-height: 1; font-weight: 700; color: #fff; background: linear-gradient(65.6deg, #ce3197 0%, #00eaf2 122%); }
+  .nav { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 4px; }
+  .icon-btn { width: 32px; height: 32px; border: 0; border-radius: 4px; display: grid; place-items: center; background: #f6f6fb; }
+  .icon-btn.primary { background: #ce3197; }
+  .icon-btn img { width: 20px; height: 20px; }
+  .side-title { font-size: 20px; line-height: 25px; font-weight: 700; }
+  .lines { display: flex; flex-direction: column; gap: 8px; }
+  .line { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .line .x { display: flex; align-items: center; gap: 2px; }
+  .line .x img { width: 12px; height: 12px; }
+  .line u { text-underline-offset: 2px; }
+  .total { font-weight: 700; display: flex; align-items: center; gap: 2px; }
+  .total img { width: 16px; height: 16px; }
+  .promo { display: flex; align-items: center; gap: 2px; background: none; border: 0; padding: 0; color: #ce3197; font-weight: 500; }
+  .promo img { width: 16px; height: 16px; transition: transform .15s; }
+  .promo[aria-expanded="true"] img { transform: rotate(180deg); }
+  .promo-field { display: none; gap: 8px; }
+  .promo-field.show { display: flex; }
+  .promo-field input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid #d3d3dc; border-radius: 4px; font: inherit; }
+  .event b, .seat b { display: block; font-weight: 700; }
+  .event .b16, .seat .b16 { display: block; }
+  .perks { display: flex; flex-direction: column; gap: 16px; }
+  .perk { display: flex; gap: 8px; }
+  .perk img, .perk svg { width: 20px; height: 20px; flex: none; }
+  .perk .t { font-weight: 700; }
+  .perk .d { font-size: 12px; line-height: 18px; color: #717488; }
+  .perks.lg .t { font-size: 16px; line-height: 24px; }
+  .perks.lg .d { font-size: 14px; line-height: 21px; }
+  .view-details { background: none; border: 0; padding: 0; color: #ce3197; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+  .view-details img { width: 16px; height: 16px; }
+
+  /* footer */
+  footer { border-top: 1px solid #efeff6; padding: 24px 16px; font-size: 12px; line-height: 18px; color: #717488; }
+  .foot-in { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .foot-links a { color: inherit; }
+
+  /* drawer (mobile) */
+  .backdrop { position: fixed; inset: 0; background: #04092c99; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 5000; }
+  .drawer { position: fixed; left: 0; right: 0; bottom: 0; max-height: 82vh; background: #fff; border-radius: 8px 8px 0 0; display: flex; flex-direction: column; transform: translateY(100%); transition: transform .25s ease; z-index: 6050; visibility: hidden; }
+  body.drawer-open .backdrop { opacity: 1; pointer-events: auto; }
+  body.drawer-open .drawer { transform: none; visibility: visible; }
+  .drawer-title { display: flex; align-items: center; gap: 4px; padding: 12px 16px; border-bottom: 1px solid #efeff6; }
+  .drawer-title h2 { flex: 1; text-align: center; font-size: 20px; line-height: 25px; font-weight: 700; }
+  .drawer-title button { width: 24px; height: 24px; border: 0; background: none; padding: 0; display: grid; place-items: center; }
+  .drawer-body { padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 16px; }
+  .drawer-body .gallery { aspect-ratio: 360 / 210; height: auto; }
+  .drawer-actions { padding: 8px; box-shadow: 0 -2px 8px #04092c40; }
+  .drawer-actions button { width: 100%; background: #f6f6fb; border: 0; border-radius: 4px; padding: 8px 16px; font-size: 16px; line-height: 24px; }
+  .drawer-actions button:hover { background: #efeff6; }
+
+  /* responsive */
+  .only-desktop, .lbl-d { display: none; }
+  @media (min-width: 768px) {
+    .lbl-d { display: inline; }
+    .lbl-m { display: none; }
+    .only-desktop { display: flex; }
+    .only-mobile { display: none !important; }
+    .header { padding: 24px 56px; }
+    main { padding: 32px 56px 56px; min-height: 900px; }
+    footer { padding: 0 56px; }
+    .foot-in { flex-direction: row; justify-content: space-between; align-items: center; padding: 24px 0; }
+    .drawer, .backdrop { display: none; }
+  }
+  @media (max-width: 1023px) and (min-width: 768px) { .container { gap: 32px; } .side { width: 320px; } }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-in">
+    <img src="assets/logo.svg" alt="Vivid Seats" width="178" height="32">
+    <div class="timer" role="timer" aria-label="Time remaining to complete checkout">
+      <img src="assets/clock.svg" alt="" aria-hidden="true">
+      <span id="min">08</span><span aria-hidden="true">:</span><span id="sec" class="sec">59</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+
+    <section class="left">
+      <h1 class="page-title">Review Order</h1>
+
+      <hr class="dash only-mobile">
+
+      <div>
+        <div class="b16">Contact</div>
+        <div class="contact-row">
+          <span class="email">daniel.lopez@vividseats.com</span>
+          <button class="btn-outline" type="button"><span class="lbl-d">Update</span><span class="lbl-m">Edit</span></button>
+        </div>
+      </div>
+
+      <fieldset style="border:0;padding:0;min-width:0">
+        <legend class="b16" style="padding:0">Payment Method</legend>
+        <div class="pay-list" role="radiogroup" aria-label="Payment Method">
+          <label class="pay-row"><input class="radio js-pay" type="radio" name="pay" value="cc">
+            <span class="ico"><img src="assets/pm-card.svg" alt=""></span><span class="lbl">Credit Card</span></label>
+          <label class="pay-row"><input class="radio js-pay" type="radio" name="pay" value="apple">
+            <span class="ico"><img src="assets/apple-group.svg" alt=""><img src="assets/apple-xmlid.svg" alt="" style="inset:3.33% 2.13%;width:auto;height:auto"><img src="assets/apple-g1.svg" alt="" style="inset:27.42% 66.25% 33.8% 13.55%;width:auto;height:auto"><img src="assets/apple-g2.svg" alt="" style="inset:30.15% 13.73% 24.39% 37.78%;width:auto;height:auto"></span><span class="lbl">Apple Pay</span></label>
+          <label class="pay-row"><input class="radio js-pay" type="radio" name="pay" value="paypal">
+            <span class="ico"><img src="assets/pm-paypal.svg" alt=""></span><span class="lbl">PayPal</span></label>
+          <label class="pay-row"><input class="radio js-pay" type="radio" name="pay" value="klarna">
+            <span class="ico"><img src="assets/pm-klarna.svg" alt=""></span><span class="lbl">Klarna</span></label>
+          <label class="pay-row"><input class="radio js-pay" type="radio" name="pay" value="bnpl">
+            <span class="ico"><img src="assets/pm-paypal.svg" alt=""></span><span class="lbl">Buy Now, Pay Later by PayPal</span></label>
+        </div>
+      </fieldset>
+
+      <hr class="dash">
+
+      <!-- mobile: order summary sits inline here -->
+      <div class="only-mobile" style="display:flex;flex-direction:column;gap:24px">
+        <div class="b16">Order Summary</div>
+        <div class="event" style="display:flex;flex-direction:column;gap:8px">
+          <div><b>New York Knicks at Chicago Bulls</b><span style="color:#474b5e">Wednesday January 15 at 7:00pm</span></div>
+          <div class="seat"><b>Lower Level 105, Row 11</b><span style="color:#474b5e">Seats 1-8, 2 Tickets</span></div>
+          <div><button class="view-details" type="button" id="openDrawer" aria-haspopup="dialog">View Details <img src="assets/chev-down.svg" alt="" aria-hidden="true"></button></div>
+        </div>
+        <hr class="dash">
+        <div class="lines">
+          <div class="score flat"><span class="n">10.0</span><span>Fantastic Deal</span></div>
+          <div class="line"><span>All-in Ticket Price</span><span class="x">$100.00 <img src="assets/close-x.svg" alt="times"> 2</span></div>
+          <div class="line"><span>Taxes</span><span>$0.00</span></div>
+          <div class="line"><u>Buyer Guarantee</u><span>$0.00</span></div>
+          <div class="line"><span class="total">Total Amount <img src="assets/info.svg" alt="Total info"></span><b class="js-total">$200.00</b></div>
+        </div>
+        <hr class="dash">
+        <div>
+          <button class="promo" type="button" aria-expanded="false" data-promo>Add gift card or promo code <img src="assets/chev-down.svg" alt="" aria-hidden="true"></button>
+          <div class="promo-field" style="margin-top:8px"><input type="text" aria-label="Gift card or promo code" placeholder="Code"><button class="btn-outline" type="button">Apply</button></div>
+        </div>
+        <hr class="dash">
+      </div>
+
+      <section class="ins" aria-labelledby="ins-h">
+        <div class="ins-head"><h2 id="ins-h">Event Ticket Protection</h2><img src="assets/allianz.svg" alt="Allianz"></div>
+        <p><b>Get reimbursed up to 100%</b> of your ticket purchase if you can't attend an event due to a covered reason - such as a covered illness, traffic accident, weather emergency, and more.</p>
+        <div role="radiogroup" aria-labelledby="ins-h" style="display:flex;flex-direction:column;gap:16px">
+          <label class="ins-opt on" id="optYes"><input class="radio js-ins" type="radio" name="ins" value="yes"><span><b>Yes,</b> protect my tickets for $20.00 total</span></label>
+          <label class="ins-opt" id="optNo"><input class="radio js-ins" type="radio" name="ins" value="no"><span>No, do not protect my tickets</span></label>
+        </div>
+        <button class="disclosure" type="button" aria-expanded="false" id="disc">
+          <span class="clip"><span class="lnk">Plan &amp; Pricing details, disclosures, Coverage Alerts</span>. Terms &amp; exclusions (incl. for pre-existing conditions) apply. Recommended/offered/sold by Allianz Partners. Underwriter...</span>
+          <img src="assets/chev-disclosure.svg" alt="" aria-hidden="true">
+        </button>
+      </section>
+
+      <hr class="dash">
+
+      <div class="cta">
+        <button class="buy" id="buy" type="button" disabled>Buy Now</button>
+        <p class="legal">By clicking the button below, you agree to our <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>. You acknowledge this is a resale marketplace and prices may be above face value. All sales are final.</p>
+      </div>
+    </section>
+
+    <!-- desktop sidebar -->
+    <aside class="side only-desktop" style="flex-direction:column">
+      <div class="gallery">
+        <img src="assets/hero.png" alt="View from the seats at the United Center">
+        <div class="score"><span class="n">10.0</span><span>Fantastic Deal</span></div>
+        <div class="nav">
+          <button class="icon-btn" type="button" aria-label="Previous photo"><img src="assets/chev-left.svg" alt="" aria-hidden="true"></button>
+          <button class="icon-btn primary" type="button" aria-label="Next photo"><img src="assets/chev-right.svg" alt="" aria-hidden="true" style="filter:brightness(0) invert(1)"></button>
+        </div>
+      </div>
+      <h2 class="side-title">Order Summary</h2>
+      <div class="lines">
+        <div class="line"><span>All-in Ticket Price</span><span class="x">$100.00 <img src="assets/close-x.svg" alt="times"> 2</span></div>
+        <div class="line"><span>Taxes</span><span>$0.00</span></div>
+        <div class="line"><u>Buyer Guarantee</u><span>$0.00</span></div>
+        <div class="line"><span class="total">Total Amount <img src="assets/info.svg" alt="Total info"></span><b class="js-total">$200.00</b></div>
+      </div>
+      <hr class="dash">
+      <div>
+        <button class="promo" type="button" aria-expanded="false" data-promo>Add gift card or promo code <img src="assets/chev-down.svg" alt="" aria-hidden="true"></button>
+        <div class="promo-field" style="margin-top:8px"><input type="text" aria-label="Gift card or promo code" placeholder="Code"><button class="btn-outline" type="button">Apply</button></div>
+      </div>
+      <hr class="dash">
+      <div>
+        <div class="b16">New York Knicks at Chicago Bulls</div>
+        <div class="secondary">Wednesday January 15 at 7:00pm</div>
+        <div class="secondary">United Center, Chicago, IL.</div>
+      </div>
+      <div>
+        <div class="b16">Lower Level 105, Row 11</div>
+        <div class="secondary">Seats 1-8, 2 Tickets</div>
+      </div>
+      <hr class="dash">
+      <div class="perks lg" id="perksDesktop"></div>
+      <hr class="dash">
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="foot-in">
+    <div class="foot-links"><a href="#">Accessibility</a><a href="#">Terms</a><a href="#">Privacy Policy</a><a href="#">Preferences</a></div>
+    <span>© 2025 Vivid Seats</span>
+  </div>
+</footer>
+
+<!-- mobile drawer -->
+<div class="backdrop" id="backdrop"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-h">
+  <div class="drawer-title">
+    <button type="button" class="js-close" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#04092c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <h2 id="drawer-h">Event Details</h2>
+    <button type="button" class="js-close" aria-label="Close"><img src="assets/close-x.svg" alt="" aria-hidden="true" style="width:24px;height:24px"></button>
+  </div>
+  <div class="drawer-body">
+    <div class="gallery"><img src="assets/hero.png" alt="View from the seats at the United Center"><div class="score"><span class="n">10.0</span><span>Fantastic Deal</span></div></div>
+    <div><div style="font-weight:700">New York Knicks at Chicago Bulls</div><div style="color:#474b5e">Wednesday January 15 at 7:00pm</div><div style="color:#474b5e">United Center, Chicago, IL.</div></div>
+    <div><div style="font-weight:700">Lower Level 105, Row 11</div><div class="secondary">Seats 1-8, 2 Tickets</div></div>
+    <hr class="dash">
+    <div class="perks" id="perksDrawer"></div>
+  </div>
+  <div class="drawer-actions"><button type="button" class="js-close">Close</button></div>
+</div>
+
+<script>
+  // Perks (shared by sidebar + drawer)
+  const eye = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#04092c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const perks = [
+    ['<img src="assets/perk-front.svg" alt="" aria-hidden="true">', 'Front of Section', 'Immerse yourself in the action with front of section access'],
+    ['<img src="assets/perk-food.svg" alt="" aria-hidden="true">', 'Unlimited Food & Beverage', 'Enjoy all-inclusive food & beverage options.'],
+    ['<img src="assets/perk-seated.svg" alt="" aria-hidden="true">', 'Seated Together', 'Experience it live, all together with shared seating.'],
+    [eye, 'Unobstructed View Only', 'View your event with unobstructed view.'],
+  ];
+  const perkHtml = perks.map(([i, t, d]) => `<div class="perk">${i}<div><div class="t">${t.replace('&', '&amp;')}</div><div class="d">${d.replace('&', '&amp;')}</div></div></div>`).join('');
+  document.getElementById('perksDesktop').innerHTML = perkHtml;
+  document.getElementById('perksDrawer').innerHTML = perkHtml;
+
+  // Timer (counts down from 08:59)
+  let left = 8 * 60 + 59;
+  setInterval(() => {
+    if (left > 0) left--;
+    document.getElementById('min').textContent = String(Math.floor(left / 60)).padStart(2, '0');
+    document.getElementById('sec').textContent = String(left % 60).padStart(2, '0');
+  }, 1000);
+
+  // Buy enabled once a payment method is picked; insurance adds $20 (placeholder math)
+  const buy = document.getElementById('buy');
+  const totals = document.querySelectorAll('.js-total');
+  document.querySelectorAll('.js-pay').forEach(r => r.addEventListener('change', () => { buy.disabled = false; }));
+  document.querySelectorAll('.js-ins').forEach(r => r.addEventListener('change', () => {
+    const yes = document.querySelector('.js-ins:checked').value === 'yes';
+    document.getElementById('optYes').classList.toggle('on', yes);
+    totals.forEach(t => t.textContent = yes ? '$220.00' : '$200.00');
+  }));
+  buy.addEventListener('click', () => { buy.textContent = 'Processing…'; buy.disabled = true; });
+
+  // Disclosure + promo toggles
+  const disc = document.getElementById('disc');
+  disc.addEventListener('click', () => { const o = disc.classList.toggle('open'); disc.setAttribute('aria-expanded', o); });
+  document.querySelectorAll('[data-promo]').forEach(b => b.addEventListener('click', () => {
+    const o = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', o);
+    b.nextElementSibling.classList.toggle('show', o);
+  }));
+
+  // Drawer
+  const openBtn = document.getElementById('openDrawer');
+  const setDrawer = open => {
+    document.body.classList.toggle('drawer-open', open);
+    if (open) document.querySelector('#drawer .js-close').focus(); else openBtn.focus();
+  };
+  openBtn.addEventListener('click', () => setDrawer(true));
+  document.querySelectorAll('.js-close').forEach(b => b.addEventListener('click', () => setDrawer(false)));
+  document.getElementById('backdrop').addEventListener('click', () => setDrawer(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) setDrawer(false); });
+</script>
+</body>
+</html>
