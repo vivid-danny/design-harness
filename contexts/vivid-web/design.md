@@ -143,7 +143,7 @@ The baseline in `AGENTS.md` applies. Specific to this product:
 
 ## 9. Token coverage
 
-Groups in `../roles.json` this pack does not define, and what to do instead. `python3 contexts/lint_packs.py` fails on a gap that isn't listed here, so a group leaves this list only when the pack actually defines it.
+Groups in `../roles.json` this pack does not define, and what to do instead. `python3 contexts/lint_packs.py` fails on a gap that isn't listed here, so a group leaves this list only when the pack defines it.
 
 - `dark-mode` - VSDS and the Athena export have no dark theme. Vivid Seats Web ships light only. Don't invent dark values; if a brief needs a dark surface, ask for real material first.
 - `chart` - no categorical chart palette exists in VSDS or Athena. For a one-off chart, use `neutral`'s `--chart-1`…`5` and say in the handoff that the palette is borrowed and unapproved. Never repurpose `--status-*` hues, which already mean something.

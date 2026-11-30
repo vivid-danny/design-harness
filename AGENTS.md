@@ -8,7 +8,7 @@ A working environment for design production. This file is how to behave, and it'
 | About to call a component done in production work | `production-quality.md` section 1, the build-ready gate |
 | Judging whether the work is any good, in either kind of work | `design-quality.md`, the craft lens |
 | Any user-facing text | `skills/write-copy/` |
-| Adding or changing a context pack | `contexts/README.md` |
+| Adding or changing a context pack | `contexts/README.md`, then `python3 contexts/lint_packs.py <pack>` until it exits 0 |
 
 ## Context
 
@@ -43,7 +43,7 @@ Steps 1 through 4 apply to both kinds. Steps 5 and 6 are production.
 
 ## Hard rules
 
-- **Tokens only.** No raw hex, px, or rem. Use the variables the active context provides. If a needed value has no token, stop and say so. Never create one.
+- **Tokens only.** No raw hex, px, or rem. Use the variables the active context provides. If a needed value has no token, stop and say so. Never create one. The pack's `design.md` has a `## Token coverage` section when a whole role group is missing; read it before assuming a gap is yours to fill.
 - **Reuse before invent.** Check the context pack's component table and its Figma library first.
 - **Composing is allowed; lookalikes are not.** When the design system has nothing that fits, compose from existing components and tokens. State plainly what you fabricated and what you assumed. Don't quietly rebuild an existing component from rectangles and text.
 - **Don't invent data.** Prices, fees, labels, scores, and tiers come from the context pack or a resource the user supplied. Mark placeholder content as placeholder.

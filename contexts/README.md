@@ -15,10 +15,29 @@ The org runs other libraries that may each become a pack: Vivid Seats App Design
 
 - **`design.md`** is required. Platform facts, token reference, component selection table, domain logic, accessibility specifics, assets, open conflicts, and the Figma file key plus library key for scoping searches.
 - **A reference set** in `design.md`, where the pack has competitors worth naming: who they are and which adjacent industries share the mechanics. `gather-references` reads it and holds no product names of its own. Internal tools often have no ring 1 at all, which is worth stating rather than leaving blank.
-- **`tokens/`** with the `.css` files the prototypes import, plus whatever a token group needs that CSS variables can't carry. For `vivid-web` that is `scss/`, because media queries can't read `var()` so breakpoints have no CSS equivalent.
+- **`tokens/`** with the `.css` files the prototypes import, plus whatever a token group needs that CSS variables can't carry. For `vivid-web` that is `scss/`, because media queries can't read `var()` so breakpoints have no CSS equivalent. The `.css` files must satisfy `roles.json` (below).
 - **`assets/`** with fonts, logos, and icons.
 
 A pack with no `design.md` is not a pack. The agent will not infer one.
+
+## Required token roles
+
+`roles.json` names the role groups a pack must cover and the exact custom properties in each: text, links, surfaces, primary, status, shadow, focus, chart, motion, layout, type, and dark mode. Run the check from the repo root:
+
+```
+python3 contexts/lint_packs.py            # every pack
+python3 contexts/lint_packs.py neutral    # one pack
+```
+
+A pack satisfies a group two ways, and only two. Define every token in it, or declare the group absent in `design.md` under a `## Token coverage` heading, one line per group, each naming what to do instead:
+
+```markdown
+- `dark-mode` - VSDS has no dark theme. Don't invent dark values; ask for real material first.
+```
+
+**The check fails on silence, not on absence.** `vivid-web` is an auto-generated export of a design system that has no dark mode, no chart palette, and no motion scale. Forcing those into existence to satisfy a linter is the invention the tokens-only rule exists to prevent. What the check won't let you do is leave the gap unsaid, so an agent meets it mid-build and fills it with a hex value.
+
+A reason shorter than 20 characters doesn't count as one. A group declared absent that the pack in fact defines in full is reported as a stale declaration: delete the line.
 
 ## The neutral pack
 
@@ -31,6 +50,8 @@ It is not a default. The rule below still applies: name the pack, and ask when t
 Start from real material. Screenshots of the live product, a URL, an existing Figma file, or an exported token set. Never invent a visual language from nothing, and never seed a new pack by copying another product's values.
 
 If the product has no design system at all, say so and ask for material rather than designing from a blank page.
+
+The pack isn't ready to use until `python3 contexts/lint_packs.py <pack>` exits 0. Expect to write a `## Token coverage` section: most real design systems are missing at least one group, and saying which is part of handing the pack over.
 
 ## Rules for the agent
 
