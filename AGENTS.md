@@ -9,6 +9,7 @@ A working environment for design production. This file is how to behave, and it'
 | Judging whether the work is any good, in either kind of work | `design-quality.md`, the craft lens |
 | Any user-facing text | `skills/write-copy/` |
 | Adding or changing a context pack | `contexts/README.md`, then `python3 contexts/lint_packs.py <pack>` until it exits 0 |
+| Running `/retro`, or asked why the harness repeats a mistake | `skills/retro/SKILL.md` |
 
 ## Context
 
