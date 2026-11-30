@@ -24,18 +24,22 @@
   --accent-600: #1D54C4;
   --accent-700: #16409A;
 
-  /* Chart primitives. Five hues, no status meaning. Light values clear 3:1 on
-     --background-default, dark values clear 3:1 on the dark background. */
-  --viz-indigo: #5B5BD6;
-  --viz-teal: #0E8A86;
-  --viz-magenta: #B23A86;
-  --viz-bronze: #946300;
-  --viz-slate: #5C6B7A;
-  --viz-indigo-light: #A3A0F5;
-  --viz-teal-light: #3FC5BE;
-  --viz-magenta-light: #F08BC4;
-  --viz-bronze-light: #E0B04A;
-  --viz-slate-light: #9FB0C0;
+  /* Chart primitives. Five hues, no status meaning. Each clears 3:1 against its
+     own theme's background, and the five are spaced about 1.45x apart in
+     luminance so they stay separable in grayscale and for a monochrome-vision
+     reader. Five series cannot each clear 3:1 against each OTHER inside one
+     theme, so a chart still needs direct labels or shape, not hue alone.
+     Checked by contexts/test_neutral_palette.py. */
+  --viz-indigo: #211A6F;
+  --viz-teal: #044B47;
+  --viz-magenta: #A0287E;
+  --viz-bronze: #A56800;
+  --viz-slate: #8096A5;
+  --viz-indigo-light: #6056D7;
+  --viz-teal-light: #08978E;
+  --viz-magenta-light: #E188C8;
+  --viz-bronze-light: #FFB840;
+  --viz-slate-light: #E3E8EB;
 
   /* Text */
   --text-primary: #18181B;
@@ -133,6 +137,10 @@
   --background-paper-elevation: #27272C;
   --surface-background: #121214;
   --surface-divider: #3F3F46;
+  --surface-white: #FFFFFF;
+  --surface-black: #000000;
+  --surface-gray-interaction-hover: #F7F7F814;
+  --surface-gray-interaction-selected: #F7F7F829;
 
   /* Primary. Lighter main, because the light main fails on a dark surface. */
   --primary-lightest: #16233F;

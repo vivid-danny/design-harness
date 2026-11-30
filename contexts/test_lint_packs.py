@@ -32,6 +32,26 @@ class TestDeclaredTokens(unittest.TestCase):
         css = ":root { --text-primary: #000; }\n.dark { --text-contrast: #fff; }"
         self.assertEqual(declared_tokens(css, ".dark"), {"--text-contrast"})
 
+    def test_reads_every_declaration_on_a_line(self):
+        # A minified or hand-compacted stylesheet puts several on one line.
+        css = ":root { --a: 1; --b: 2; --c: 3; }"
+        self.assertEqual(declared_tokens(css), {"--a", "--b", "--c"})
+
+    def test_a_token_with_an_empty_value_is_not_defined(self):
+        # Valid CSS, guaranteed-invalid at computed-value time.
+        css = ":root { --text-primary: ; --text-secondary: #000; }"
+        self.assertEqual(declared_tokens(css), {"--text-secondary"})
+
+    def test_a_conditional_root_does_not_count(self):
+        # Tokens only reachable inside an at-rule do not apply by default.
+        css = "@media print {\n  :root { --text-primary: #000; }\n}"
+        self.assertEqual(declared_tokens(css), set())
+
+    def test_an_unconditional_root_beside_an_at_rule_still_counts(self):
+        css = (":root { --text-primary: #000; }\n"
+               "@media (min-width: 48rem) { :root { --text-secondary: #111; } }\n")
+        self.assertEqual(declared_tokens(css), {"--text-primary"})
+
     def test_ignores_var_references_on_the_value_side(self):
         css = ":root { --focus-ring-color: var(--primary-main); }"
         self.assertEqual(declared_tokens(css), {"--focus-ring-color"})
@@ -129,6 +149,20 @@ class TestLoadRoles(unittest.TestCase):
         for group, spec in ROLES.items():
             self.assertTrue(spec["tokens"], f"{group} has no tokens")
             self.assertGreater(len(spec["why"]), 20, f"{group} has no real why")
+
+    def test_a_directory_given_as_the_manifest_exits_two(self):
+        self.assertEqual(main(["--roles", str(CONTEXTS)]), 2)
+
+    def test_a_missing_contexts_dir_exits_two(self):
+        self.assertEqual(main(["--contexts", "/tmp/no-such-contexts-dir"]), 2)
+
+    def test_a_group_whose_tokens_are_a_string_exits_two(self):
+        bad = FIXTURES / "bad-shape-roles.json"
+        bad.write_text(json.dumps({"text": {"tokens": "--text-primary", "why": "x" * 30}}))
+        try:
+            self.assertEqual(main(["--roles", str(bad)]), 2)
+        finally:
+            bad.unlink()
 
     def test_malformed_manifest_exits_two_with_a_message(self):
         broken = FIXTURES / "broken-roles.json"

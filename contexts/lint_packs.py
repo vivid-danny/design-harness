@@ -33,7 +33,8 @@ COVERAGE_HEADING = re.compile(
 )
 COVERAGE_ENTRY = re.compile(r"^-\s*`([a-z0-9-]+)`\s*[-:\u2014]\s*(.+?)\s*$", re.MULTILINE)
 NEXT_HEADING = re.compile(r"^##", re.MULTILINE)
-DECLARATION = re.compile(r"^[^\S\n]*(--[a-z0-9-]+)[^\S\n]*:", re.MULTILINE)
+DECLARATION = re.compile(r"(?:^|[;{])\s*(--[a-z0-9-]+)\s*:\s*([^;}]*)")
+AT_RULE = re.compile(r"@[a-z-]+[^{;]*", re.IGNORECASE)
 MIN_REASON = 20
 
 
@@ -50,8 +51,8 @@ def load_roles(path: Path = DEFAULT_ROLES) -> dict:
     """Read the manifest. Raises ValueError with a readable message."""
     try:
         roles = json.loads(Path(path).read_text())
-    except FileNotFoundError:
-        raise ValueError(f"No role manifest at {path}")
+    except OSError as exc:
+        raise ValueError(f"Cannot read the role manifest at {path}: {exc.strerror}")
     except json.JSONDecodeError as exc:
         raise ValueError(f"{path} is not valid JSON: {exc}")
     if not isinstance(roles, dict) or not roles:
@@ -59,22 +60,67 @@ def load_roles(path: Path = DEFAULT_ROLES) -> dict:
     for group, spec in roles.items():
         if not isinstance(spec, dict) or "tokens" not in spec or "why" not in spec:
             raise ValueError(f"{path}: group '{group}' needs 'tokens' and 'why'")
+        if not isinstance(spec["tokens"], list) or not all(
+            isinstance(tok, str) for tok in spec["tokens"]
+        ):
+            raise ValueError(f"{path}: group '{group}' tokens must be a list of names")
     return roles
 
 
+def strip_at_rules(css: str) -> str:
+    """Remove every at-rule and its whole block.
+
+    A token reachable only inside `@media print` or `@supports (...)` does not
+    apply by default, so a pack must not be credited for it. Nested at-rules go
+    with their parent. At-rules without a block (`@import`, `@charset`) are
+    dropped too, since they declare nothing.
+    """
+    out: list[str] = []
+    i = 0
+    while i < len(css):
+        match = AT_RULE.match(css, i)
+        if not match:
+            out.append(css[i])
+            i += 1
+            continue
+        j = match.end()
+        if j < len(css) and css[j] == "{":
+            depth = 0
+            while j < len(css):
+                if css[j] == "{":
+                    depth += 1
+                elif css[j] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        j += 1
+                        break
+                j += 1
+        elif j < len(css) and css[j] == ";":
+            j += 1
+        i = j
+    return "".join(out)
+
+
 def declared_tokens(css: str, selector: str = ":root") -> set[str]:
-    """Custom properties declared in the blocks for `selector`, comments stripped.
+    """Custom properties declared with a value in the blocks for `selector`.
+
+    Comments are stripped, at-rule blocks are removed (see `strip_at_rules`), and
+    a declaration with an empty value does not count: `--x: ;` is valid CSS that
+    resolves to the guaranteed-invalid value, so the pack has not supplied it.
 
     A selector list matches when any of its selectors is the one asked for, so
     `:root[data-theme="dark"], .dark` is found by either half.
     """
-    css = COMMENT.sub("", css)
+    css = strip_at_rules(COMMENT.sub("", css))
     wanted = {s.strip() for s in selector.split(",") if s.strip()}
     found: set[str] = set()
     for match in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
         heads = {s.strip() for s in match.group(1).split(",") if s.strip()}
         if heads & wanted:
-            found.update(DECLARATION.findall(match.group(2)))
+            found.update(
+                name for name, value in DECLARATION.findall(match.group(2))
+                if value.strip()
+            )
     return found
 
 
@@ -164,7 +210,11 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     contexts_dir = Path(args.contexts)
-    selected = packs(contexts_dir)
+    try:
+        selected = packs(contexts_dir)
+    except OSError as exc:
+        print(f"lint_packs: cannot read {contexts_dir}: {exc.strerror}", file=sys.stderr)
+        return 2
     if args.pack:
         by_name = {p.name: p for p in selected}
         missing = [n for n in args.pack if n not in by_name]
