@@ -5,6 +5,7 @@ A working environment for design production. This file is how to behave, and it'
 | When | Read |
 |---|---|
 | Building or exploring for a product | The active context pack's `design.md`, after naming the pack |
+| About to call any Figma work done, either kind | `skills/check-figma/`, then run its lint until zero blocking findings |
 | About to call a component done in production work | `production-quality.md` section 1, the build-ready gate |
 | Judging whether the work is any good, in either kind of work | `design-quality.md`, the craft lens |
 | Any user-facing text | `skills/write-copy/` |
@@ -27,11 +28,13 @@ Name which one you're in, alongside the context pack. They share tokens, compone
 
 **Production Handoff.** A component, page, or interaction that's ready for building, updating, or fixing. The deliverable are specifications an engineer can implement from the artifact. States, overflow, breakpoints, and `production-quality.md` all apply.
 
+**`production-quality.md` waiting for production does not exempt exploration from the mechanical checks.** Overlapping elements, a wrapper painting its own background, a clipped label, one listing wearing three different photos: these are broken in an exploration too, and they cost a review turn whichever kind of work they appear in. `skills/check-figma/` runs on both.
+
 When it's ambiguous, say which one you're treating it as and keep going. An exploration gets turned into production task on the user's input, never on your own initiative.
 
 ## Workflow
 
-Steps 1 through 4 apply to both kinds. Steps 5 and 6 are production.
+Steps 1 through 4 apply to both kinds. Step 5 is production. Steps 6 and 7 apply to both.
 
 1. **Name the context pack, then read its `design.md`.** That file has the facts you build from: tokens, type scale, and brand assets.
 2. **Start from real material.** Prefer a live product component or a Figma frame over a blank page. Ask for the source if none is given.
@@ -41,6 +44,7 @@ Steps 1 through 4 apply to both kinds. Steps 5 and 6 are production.
 4. **Never delete an exploration.** A direction dropped for this problem may fit a different one later. Mark it as not pursued (caption, gray out, collapse) instead of removing it, in Figma and in conversation.
 5. **Build to fidelity.** Interactive states are part of the design. Specify hover, focus, active, and transitions rather than implying them. In exploration they're optional.
 6. **Show, don't claim.** Look at the real thing before saying it works, and check it against `production-quality.md`, the build-ready gate, rather than just the happy path. Screenshots for Figma. In exploration, look at it and check it reads as the axis you named; the gate doesn't apply, but `design-quality.md` does.
+7. **Run the lint, then report.** `skills/check-figma/` on both kinds of work. A screenshot proves the frame renders; it does not prove two elements aren't overlapping or that the same listing carries the same facts in every frame. Fix what it finds and re-run. Report the clean result, or name the finding you waived and why.
 
 ## Hard rules
 
@@ -65,6 +69,8 @@ Code exploration is still a real option when the user asks for it, and it's wort
 - Scope every design system search to that library's key. `search_design_system` searches every library in the org at once, so an unscoped search returns components from the wrong products. Pass `includeLibraryKeys`.
 - Load the `figma:figma-use` skill before any `use_figma` call. For building full screens from code or a description, also load `figma:figma-generate-design`.
 - Place work inside a Section or Frame, not loose on the canvas. Screenshot after changes, check alignment and spacing, and iterate at most three times before reporting.
+- **A layout wrapper paints nothing.** `createAutoLayout` ships an opaque white fill, so clear `fills` on every container that only arranges children. A fill belongs to a real surface, which means something with a border, a radius, or a shadow. `skills/check-figma/` catches what you miss.
+- **Measure an overlay's anchor in the call that places it, and again after any content change.** Content length moves layout; a hardcoded offset does not move with it, so it ends up on top of the text it was meant to sit beside.
 - Adds labels only for wayfinding. This makes the file easy to navigate and obvious to read. A Figma section should include a plain-language title of the change at its left edge. Each group of frames contains a heading naming the page or state, with the devices under it on a second line. In exploration the heading is the direction name and the second line is its divergence axis.
 - Do not include any design reasoning on the canvas. In exploration, a frame gets its name and a single line naming its divergence axis. In production, add only what the artifact can't show on its own: a state name, a width behavior, an overflow outcome. Rationale paragraphs, notes section, or summary block are not allowed.
 - Don't annotate what the ticket already says. Engineers skip long annotation, and a spec that restates the ticket is a second source to keep in sync.
