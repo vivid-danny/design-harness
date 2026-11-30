@@ -24,6 +24,23 @@
   --accent-600: #1D54C4;
   --accent-700: #16409A;
 
+  /* Chart primitives. Five hues, no status meaning. Each clears 3:1 against its
+     own theme's background, and the five are spaced about 1.45x apart in
+     luminance so they stay separable in grayscale and for a monochrome-vision
+     reader. Five series cannot each clear 3:1 against each OTHER inside one
+     theme, so a chart still needs direct labels or shape, not hue alone.
+     Checked by contexts/test_neutral_palette.py. */
+  --viz-indigo: #211A6F;
+  --viz-teal: #044B47;
+  --viz-magenta: #A0287E;
+  --viz-bronze: #A56800;
+  --viz-slate: #8096A5;
+  --viz-indigo-light: #6056D7;
+  --viz-teal-light: #08978E;
+  --viz-magenta-light: #E188C8;
+  --viz-bronze-light: #FFB840;
+  --viz-slate-light: #E3E8EB;
+
   /* Text */
   --text-primary: #18181B;
   --text-secondary: #52525B;
@@ -40,6 +57,7 @@
   --background-default: #FFFFFF;
   --background-off-white: #F7F7F8;
   --background-backdrop: #18181B99;
+  --background-paper-elevation: #FFFFFF;
   --surface-background: #F7F7F8;
   --surface-divider: #DCDCE0;
   --surface-white: #FFFFFF;
@@ -78,4 +96,93 @@
   /* Shadow */
   --shadow-default-weak: #18181B26;
   --shadow-default-strong: #18181B40;
+
+  /* Focus. Encodes the baseline already stated in design.md:
+     outline: 2px solid currentColor; outline-offset: 2px. currentColor keeps the
+     ring legible on any surface without a second token per background. */
+  --focus-ring-color: currentColor;
+  --focus-ring-width: 0.125rem;
+  --focus-ring-offset: 0.125rem;
+
+  /* Chart. Categorical only. Not an ordered scale, and never a status signal. */
+  --chart-1: var(--viz-indigo);
+  --chart-2: var(--viz-teal);
+  --chart-3: var(--viz-magenta);
+  --chart-4: var(--viz-bronze);
+  --chart-5: var(--viz-slate);
+}
+
+/*
+ * Dark mode. Both selectors are matched so a prototype using either convention
+ * resolves. Values are minted for this pack, like the light set above.
+ */
+:root[data-theme="dark"],
+.dark {
+  /* Text */
+  --text-primary: #F7F7F8;
+  --text-secondary: #C2C2C9;
+  --text-disabled: #71717C;
+  --text-contrast: #18181B;
+
+  /* Links */
+  --links-enabled: #93B4FD;
+  --links-pressed: #DBE6FE;
+  --links-disabled: #52525B;
+  --links-contrast: #18181B;
+
+  /* Surfaces */
+  --background-default: #18181B;
+  --background-off-white: #121214;
+  --background-backdrop: #000000CC;
+  --background-paper-elevation: #27272C;
+  --surface-background: #121214;
+  --surface-divider: #3F3F46;
+  --surface-white: #FFFFFF;
+  --surface-black: #000000;
+  --surface-gray-interaction-hover: #F7F7F814;
+  --surface-gray-interaction-selected: #F7F7F829;
+
+  /* Primary. Lighter main, because the light main fails on a dark surface. */
+  --primary-lightest: #16233F;
+  --primary-light: #1D54C4;
+  --primary-main: #93B4FD;
+  --primary-dark: #DBE6FE;
+  --primary-darkest: #EFF4FF;
+  --primary-contrast: #18181B;
+  --primary-interaction-hover: #93B4FD14;
+  --primary-interaction-selected: #93B4FD29;
+
+  /* Status */
+  --status-error-light: #3A1B1B;
+  --status-error-main: #F28B82;
+  --status-error-dark: #FBD5D2;
+  --status-error-contrast: #18181B;
+  --status-warning-light: #3A2A14;
+  --status-warning-main: #E0B04A;
+  --status-warning-dark: #F7E3BB;
+  --status-warning-contrast: #18181B;
+  --status-success-light: #14301F;
+  --status-success-main: #6FD39B;
+  --status-success-dark: #CDEFDC;
+  --status-success-contrast: #18181B;
+  --status-info-light: #16233F;
+  --status-info-main: #93B4FD;
+  --status-info-dark: #DBE6FE;
+  --status-info-contrast: #18181B;
+
+  /* Shadow. Heavier on dark, where a weak shadow is invisible. */
+  --shadow-default-weak: #00000066;
+  --shadow-default-strong: #00000099;
+
+  /* Focus */
+  --focus-ring-color: currentColor;
+  --focus-ring-width: 0.125rem;
+  --focus-ring-offset: 0.125rem;
+
+  /* Chart */
+  --chart-1: var(--viz-indigo-light);
+  --chart-2: var(--viz-teal-light);
+  --chart-3: var(--viz-magenta-light);
+  --chart-4: var(--viz-bronze-light);
+  --chart-5: var(--viz-slate-light);
 }

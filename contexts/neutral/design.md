@@ -14,9 +14,10 @@ Files in `tokens/`. Import the `.css` files; don't hardcode the values below.
 
 | Set | File | Names |
 |---|---|---|
-| Colors | `tokens/colors.css` | `--text-*`, `--links-*`, `--surface-*`, `--background-*`, `--primary-*`, `--status-*`, `--shadow-*`, plus `--gray-*` / `--accent-*` primitives |
+| Colors | `tokens/colors.css` | `--text-*`, `--links-*`, `--surface-*`, `--background-*`, `--primary-*`, `--status-*`, `--shadow-*`, `--focus-ring-*`, `--chart-1`…`5`, plus `--gray-*` / `--accent-*` / `--viz-*` primitives |
 | Spacing and radius | `tokens/layout.css` | `--spacing-*`, `--radius-*` |
 | Type scale | `tokens/typography.css` | `--font-family`, `--{role}-font-size`, `-font-weight`, `-line-height` |
+| Motion | `tokens/motion.css` | `--ease-standard`, `--ease-emphasized`, `--duration-fast` / `-base` / `-slow` |
 | Breakpoints, elevation, z-index | `tokens/scss/` | SCSS only (`$breakpoint-*`, `$elevation-*`, `$z-index-*`) |
 
 **Names match `vivid-web` on purpose.** Same variable names, same spacing and radius values, same breakpoints and z-index order. Work built in this pack can be re-pointed at a real pack by swapping the imports, with no find-and-replace through the markup. What differs is color and type.
@@ -27,6 +28,13 @@ Files in `tokens/`. Import the `.css` files; don't hardcode the values below.
 - **Surfaces:** `--background-default` #FFF, `--background-off-white` / `--surface-background` #F7F7F8, `--surface-divider` #DCDCE0, `--background-backdrop` #18181B99.
 - **Status** (`--status-{error|warning|success|info}-{light|main|dark|contrast}`): error #C02626, warning #B45309, success #156F3F, info reuses the accent.
 - `--primary-interaction-hover` (4% alpha) and `-interaction-selected` (8% alpha) are the state overlays, same convention as `vivid-web`.
+- **Focus:** `--focus-ring-color` is `currentColor`, with `--focus-ring-width` and `--focus-ring-offset` both 0.125rem. That is the baseline in section 4 expressed as tokens, so a focus ring is never hand-written.
+- **Charts:** `--chart-1`…`--chart-5` are categorical, not an ordered scale, and carry no status meaning. Each clears 3:1 against its own theme's background, the WCAG 2.2 AA floor for a non-text mark, and the five are spaced about 1.45x apart in luminance so they survive grayscale and monochrome vision. **Five series cannot each clear 3:1 against each other** inside one theme, which is the other half of 1.4.11, so label series directly or vary shape. Hue alone is not enough. `contexts/test_neutral_palette.py` checks both claims.
+
+### Dark mode
+Every semantic color is redefined under `:root[data-theme="dark"], .dark`, so either convention resolves. The `--gray-*`, `--accent-*`, and `--viz-*` primitives are not: they are the raw ramp both themes draw from, and a theme picks different steps rather than redefining them. `--primary-main` becomes the lighter #93B4FD, because the light main fails contrast on a dark surface, and status mains lighten the same way. The gray interaction overlays invert too, since a 4% near-black wash is invisible on a dark surface.
+
+Build with the semantic names and both themes come for free. The theme class belongs on `<html>`, set once, and nothing below it carries a `dark` class of its own. `--text-disabled` is 3.67:1 on the dark background (2.8:1 on the light one), below the text floor on purpose: disabled text is exempt under 1.4.3, and it must read as unavailable. Never use it for text the user is meant to read.
 
 ### Spacing, radius
 `--spacing-` none 0, 2xs 0.125rem, xs 0.25rem, sm 0.5rem, md 0.75rem, lg 1rem, xl 1.5rem, 2xl 2rem, 3xl 2.5rem, 4xl 3rem, 5xl 3.5rem. `--radius-` none 0, sm 0.25rem, md 0.5rem, lg 1rem, rounded 62.5rem.
@@ -57,7 +65,7 @@ No `subtitle-*` and no `footnote-*`. Both exist in `vivid-web` to serve marketin
 The baseline in `AGENTS.md` applies, WCAG 2.2 AA. Specific to this pack:
 
 - **Contrast is checked, not assumed.** Every `main` and text value in section 1 clears 4.5:1 on `--background-default`: text-primary 16.9, text-secondary 7.7, primary-main 6.7, error 5.9, warning 5.0, success 6.2. `--text-disabled` is 2.8 and is only valid on inactive controls, which WCAG 1.4.3 exempts. Don't use it for low-emphasis live text.
-- Visible focus: `outline: 2px solid currentColor; outline-offset: 2px`. Never `outline: none` without a replacement.
+- Visible focus: build it from `--focus-ring-color` / `--focus-ring-width` / `--focus-ring-offset`, which resolve to `outline: 2px solid currentColor; outline-offset: 2px`. Never `outline: none` without a replacement.
 - Native controls use `disabled`. Only custom focusable controls use `aria-disabled`. Never both.
 - Selected state must be distinguishable without perceiving hue. With one accent against a grayscale this matters more here than in a multi-hue pack, so pair the accent with weight, a border, or an icon.
 
