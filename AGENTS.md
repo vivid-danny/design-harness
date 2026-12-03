@@ -10,7 +10,8 @@ A working environment for design production. This file is how to behave, and it 
 | You are about to build or explore for a product | The active pack's `contexts/<pack>/design.md` |
 | You are about to call any Figma work done | `skills/check-figma/SKILL.md`, then run its lint to zero blocking findings |
 | You are about to call a production component done | `production-quality.md` section 1 |
-| You are judging whether the work is good | `design-quality.md`, then the craft lens it routes you to |
+| You are about to build any view | `design-quality.md` section 1, and write the composition brief it asks for |
+| You are judging whether the work is good | `design-quality.md` section 3, answered against the built frames |
 | You are writing user-facing text or a handoff | `skills/write-copy/SKILL.md` |
 | You are adding or changing a context pack | `contexts/README.md`, then `python3 contexts/lint_packs.py <pack>` to exit 0 |
 | Danny runs `/retro`, or asks why the harness repeats a mistake | `skills/retro/SKILL.md` |
@@ -36,7 +37,7 @@ Craft lenses live in `skills/craft-*/`. `design-quality.md` is their index and s
 - Load a skill by reading its `SKILL.md`. Say which skill you loaded and why, in one line.
 - Load a skill the moment its trigger fires, including mid-task. Don't finish the step first.
 - Two triggers firing means both skills load. They do not conflict.
-- Craft lenses are read, never announced. Name a lens only when it changed what you built.
+- **Every craft lens ends in a written answer.** Before you build, write the composition brief from `design-quality.md` section 1: the reading order, the type roles, the one thing the view is for. Before you report, answer section 3 against the frames you built. Both go in the handoff. A lens you cannot show an answer for is a lens you did not read.
 
 ## Context
 
@@ -50,7 +51,9 @@ Craft lenses live in `skills/craft-*/`. `design-quality.md` is their index and s
 
 Name which one you are in, alongside the pack. They share tokens, components, and the hard rules below. Their process differs.
 
-**Design Exploration.** A concept that doesn't exist yet. The deliverable is a legible comparison between distinct directions. Component and interaction states are optional unless Danny asks. No annotation blocks, no notes. Production detail at this stage buries the comparison.
+**Design Exploration.** A concept that doesn't exist yet. The deliverable is a legible comparison between distinct directions. Component and interaction states are optional unless Danny asks, and so are specs and annotation. Those are the production detail that buries a comparison.
+
+**Composition is not production detail.** Reading order, type scale, spacing, alignment, and final copy are what Danny compares when he looks at two directions side by side. An exploration that defers them has nothing to compare. `design-quality.md` applies in full to both kinds of work.
 
 **Production Handoff.** A component, page, or interaction ready for building, updating, or fixing. The deliverable is a specification an engineer can implement from the artifact. States, overflow, breakpoints, and `production-quality.md` all apply.
 

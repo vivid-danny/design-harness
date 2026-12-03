@@ -50,14 +50,31 @@ def read_jsonl(path: pathlib.Path) -> list[dict]:
     return out
 
 
-def last_retro_date() -> str | None:
-    """Date on the most recent retro file, which is where the window opens."""
-    dates = []
+def last_retro_cutoff() -> str | None:
+    """Timestamp the window opens after: when the newest retro file was written.
+
+    The date in the filename is not enough. Two retros in one day are normal
+    while the harness is young, and a date-only cutoff drops every session
+    logged on that same day, including the one that asked for the retro.
+    """
+    newest = None
     for f in (HARNESS / ".harness").glob("retro-*.md"):
         m = re.search(r"retro-(\d{4}-\d{2}-\d{2})", f.name)
-        if m:
-            dates.append(m.group(1))
-    return max(dates) if dates else None
+        if not m:
+            continue
+        written = datetime.datetime.fromtimestamp(
+            f.stat().st_mtime, tz=datetime.timezone.utc
+        ).strftime("%Y-%m-%dT%H:%M:%SZ")
+        # A file edited later than its own date still opens the window at its date,
+        # never before it.
+        stamp = max(written, m.group(1) + "T00:00:00Z")
+        newest = stamp if newest is None else max(newest, stamp)
+    return newest
+
+
+def normalize_since(value: str) -> str:
+    """A bare date from --since means the end of that day, as it always has."""
+    return value if "T" in value else value + "T23:59:59Z"
 
 
 def text_of(content) -> str:
@@ -116,13 +133,13 @@ def load_transcript(path_str: str) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true", help="full payload")
-    ap.add_argument("--since", help="override the window start (YYYY-MM-DD)")
+    ap.add_argument("--since", help="override the window start (YYYY-MM-DD or full timestamp)")
     args = ap.parse_args()
 
-    opened = args.since or last_retro_date()
+    opened = normalize_since(args.since) if args.since else last_retro_cutoff()
     sessions = read_jsonl(SESSIONS)
     if opened:
-        sessions = [s for s in sessions if s.get("ts", "")[:10] > opened]
+        sessions = [s for s in sessions if s.get("ts", "") > opened]
 
     if not sessions:
         print(

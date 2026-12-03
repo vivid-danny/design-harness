@@ -54,4 +54,6 @@ Scope is about count, never fidelity. Full screens stay full screens, and every 
 
 Run `skills/check-figma/` before reporting any Figma work. Hand off what the path produced, then name one concrete next action. Don't recap the phases.
 
+**Lead with the `design-quality.md` section 3 answers, never with the lint result.** A clean lint says the artifact renders, and says nothing about whether the design is any good. Opening a handoff with it reads as a quality claim the harness has not earned. The lint line goes last, beside the fabrications.
+
 Anything fabricated (a component the design system lacks, a layout with no precedent in the pack) goes in the handoff by name. Burying it is the failure mode that makes an agent's work untrustworthy.

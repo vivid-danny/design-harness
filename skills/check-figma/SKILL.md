@@ -9,7 +9,7 @@ description: Lint a Figma section or frame for the mechanical defects a reviewer
 **Read first** nothing. This skill is self-contained.
 **Done when** `findings` comes back with zero blocking entries, or the handoff names each waived finding with its reason.
 
-A machine check. `design-quality.md` and `production-quality.md` ask whether the work is good. This asks whether the artifact is broken in a way a script can see. Every rule below comes from a defect that reached a real review and was caught by Danny rather than by the agent that drew it. An agent that screenshots its own work and still misses them is confirming it rather than looking at it.
+A machine check. `design-quality.md` and `production-quality.md` ask whether the work is good. This asks whether the artifact is broken in a way a script can see. Four of the rules below reach into composition, and they are a floor rather than a verdict: they catch the layout defects that are countable, not the ones that need an eye. `design-quality.md` section 3 still gets answered. Every rule below comes from a defect that reached a real review and was caught by Danny rather than by the agent that drew it. An agent that screenshots its own work and still misses them is confirming it rather than looking at it.
 
 ## Running it
 
@@ -34,6 +34,10 @@ It reports on **authored** nodes only. Anything inside a component instance belo
 | `escapes-clip` | A text node sits outside its clipping ancestor | A clipped label reads as a glitch. Containers pushed sideways are horizontal scroll and do not fail |
 | `escapes-section` | A Section's child sits outside the Section's bounds | A Section positions its children from its own origin. Page coordinates handed to a child land offset by the Section's x and y, so the frames drift out of the band that names them |
 | `section-overlap` | Two Sections on the page intersect | Bands of work stacked on each other are unreadable at page zoom however correct each frame is |
+| `lone-control` | A container holds one control with more than 48px of dead space beside it | A row claiming width it does not use reads as a layout error. Fill and hug are decisions; the default you got is not one. A text slot is exempt, since an input runs long and empty by design |
+| `padding-drift` | Sibling surfaces under one parent pad themselves differently | Inconsistent spacing reads as broken rather than varied. Only real surfaces are compared, meaning a container with a stroke or a radius and padding of its own |
+| `type-sprawl` | More than three text styles inside one composed surface | Fewer sizes, stronger hierarchy. Screens are exempt because they hold many surfaces; a body swapped into a design system shell is not, which is where modal and sheet content hides from every other rule here |
+| `sandwich` | Text sits both above and below the same control group in one column | The user cannot tell which words the control belongs to, so there is no reading order |
 | `content-drift` | One entity shows different images across frames | The same listing wearing three different seat views destroys the comparison the work exists to support |
 
 ## Strict rules, opt in
@@ -52,4 +56,6 @@ Three of these cost less to avoid than to find. The first two live in `skills/cr
 
 ## Outside its scope
 
-Contrast ratios, touch target sizes, hierarchy, reading order, and whether the direction is any good. Those belong to `design-quality.md` and a human.
+Contrast ratios, touch target sizes, whether the hierarchy serves the goal, and whether the direction is any good. Those belong to `design-quality.md` and a human.
+
+**Zero findings is not a quality result, and never leads a handoff.** This script says the artifact renders and holds together. Reporting it as the headline tells Danny the work is sound when nothing has checked whether it is.

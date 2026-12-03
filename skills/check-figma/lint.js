@@ -13,6 +13,7 @@ const ENTITIES = [];
 const STRICT = false;
 const IGNORE = []; // node ids you have looked at and judged correct. Say why in the handoff.
 const CARD = 220; // px. A container this tall or shorter is a card or a row, not a screen.
+const SCREEN_W = 1000, SCREEN_H = 700; // px. At or over either, treat the node as a screen.
 
 const root = await figma.getNodeByIdAsync(TARGET);
 if (!root) throw new Error("TARGET not found: " + TARGET);
@@ -146,7 +147,74 @@ for (let i = 0; i < bands.length; i++) {
   }
 }
 
-// 6. Content drift. One entity, one set of facts, in every frame it appears in.
+// 6. A container holding one control with dead space beside it. A row whose only
+//    child is a button or an icon wastes the width it claimed and reads as a layout
+//    error. Fill and hug are decisions; the default you got is not one.
+for (const n of nodes) {
+  if (n.type !== "FRAME" || !n.layoutMode || n.layoutMode === "NONE") continue;
+  const kids = n.children.filter((c) => c.visible);
+  if (kids.length !== 1) continue;
+  // A text slot legitimately runs long and empty: an input is not a control.
+  if (kids[0].type === "TEXT") continue;
+  const slack = n.layoutMode === "HORIZONTAL"
+    ? n.width - (n.paddingLeft || 0) - (n.paddingRight || 0) - kids[0].width
+    : n.height - (n.paddingTop || 0) - (n.paddingBottom || 0) - kids[0].height;
+  if (slack > 48) add("lone-control", n, "one child, " + Math.round(slack) + "px of dead space");
+}
+
+// 7. Padding drift. Sibling surfaces under one parent that pad themselves
+//    differently read as broken rather than varied.
+const padOf = (n) => [n.paddingTop, n.paddingRight, n.paddingBottom, n.paddingLeft].join("/");
+for (const n of nodes) {
+  if (!("children" in n) || !n.children) continue;
+  // Only real surfaces are compared: a wrapper that pads nothing is not a sibling
+  // card, and a stroke or a radius is what makes a container a surface.
+  const sibs = n.children.filter((c) =>
+    c.visible && c.type === "FRAME" && c.layoutMode && c.layoutMode !== "NONE" &&
+    ((Array.isArray(c.strokes) && c.strokes.length > 0) ||
+     (typeof c.cornerRadius === "number" && c.cornerRadius > 0)) &&
+    padOf(c) !== "0/0/0/0");
+  if (sibs.length < 2) continue;
+  const seenPad = [...new Set(sibs.map(padOf))];
+  if (seenPad.length > 1) add("padding-drift", n, "siblings pad " + seenPad.join(" vs "));
+}
+
+// 8. Type sprawl. More than three text styles inside one composed surface means
+//    nobody decided the hierarchy. Weight carries emphasis before size does.
+//    A screen is exempt: it holds many surfaces and many styles by design. A body
+//    swapped into a design system shell is not exempt, which is where modal and
+//    sheet content hides from every other rule here.
+const styleSet = (n) => [...new Set(n.findAll((d) => d.type === "TEXT" && d.visible && authored(d))
+  .map((d) => (typeof d.textStyleId === "string" ? d.textStyleId : "mixed")).filter(Boolean))].sort().join(",");
+for (const n of nodes) {
+  if (n.type !== "FRAME" && n.type !== "COMPONENT") continue;
+  if (!n.layoutMode || n.layoutMode === "NONE") continue;
+  if (n.width >= SCREEN_W || n.height >= SCREEN_H) continue;
+  const mine = styleSet(n);
+  if (!mine) continue;
+  // Report the outermost container only: a wrapper and its single child carry the
+  // same styles, and two findings for one defect is two findings to triage.
+  if (n.parent && ("findAll" in n.parent) && styleSet(n.parent) === mine) continue;
+  if (mine.split(",").length > 3) add("type-sprawl", n, mine.split(",").length + " text styles in one surface");
+}
+
+// 9. The sandwich. Text above and below the same control group leaves no reading
+//    order: the user cannot tell which words the control belongs to.
+for (const n of nodes) {
+  if (n.type !== "FRAME" || n.layoutMode !== "VERTICAL") continue;
+  const kids = n.children.filter((c) => c.visible);
+  for (let i = 1; i < kids.length - 1; i++) {
+    const mid = kids[i];
+    if (mid.type !== "FRAME" && mid.type !== "INSTANCE") continue;
+    const controls = mid.type === "INSTANCE" ? 1
+      : mid.children.filter((c) => c.type === "INSTANCE" && c.visible).length;
+    if (!controls) continue;
+    if (kids[i - 1].type === "TEXT" && kids[i + 1].type === "TEXT")
+      add("sandwich", mid, "text above and below " + mid.name);
+  }
+}
+
+// 10. Content drift. One entity, one set of facts, in every frame it appears in.
 //    Prices and images are what drift, because they are set per frame by hand.
 if (ENTITIES.length) {
   const frames = ("children" in root ? root.children : []).filter((c) => c.type === "FRAME");
@@ -202,7 +270,8 @@ if (STRICT) {
 
 const counts = {};
 for (const f of findings) counts[f.rule] = (counts[f.rule] || 0) + 1;
-const BLOCKING = ["default-surface", "flow-overlap", "overlap", "escapes-clip", "escapes-section", "section-overlap", "content-drift"];
+const BLOCKING = ["default-surface", "flow-overlap", "overlap", "escapes-clip", "escapes-section", "section-overlap",
+  "lone-control", "padding-drift", "type-sprawl", "sandwich", "content-drift"];
 return {
   target: root.name,
   authoredNodes: nodes.length,
