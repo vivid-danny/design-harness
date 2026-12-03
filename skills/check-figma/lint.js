@@ -116,7 +116,37 @@ for (const n of nodes) {
   if (out > 2) add("escapes-clip", n, "outside " + n.parent.name + " by " + out + "px");
 }
 
-// 4. Content drift. One entity, one set of facts, in every frame it appears in.
+// 4. Nothing escapes its Section. A Figma Section positions its children from its
+//    own origin, so page coordinates handed to a child land offset by the section's
+//    own x and y. The frames then sit outside the band that names them, and the
+//    page reads as misaligned however correct each frame is on its own.
+const sectionsHere = [root].concat(nodes).filter((n) => n.type === "SECTION");
+for (const sec of sectionsHere) {
+  for (const c of sec.children) {
+    const over = Math.round(
+      Math.max(0, -c.x) + Math.max(0, -c.y) +
+      Math.max(0, c.x + c.width - sec.width) + Math.max(0, c.y + c.height - sec.height)
+    );
+    if (over > 2) add("escapes-section", c, "outside " + sec.name + " by " + over + "px");
+  }
+}
+
+// 5. Sections do not overlap each other. Two bands of work stacked on one another
+//    is unreadable at page zoom, and it is the same mistake as rule 4 seen from
+//    the page rather than from inside one section.
+let pageOf = root;
+while (pageOf && pageOf.type !== "PAGE") pageOf = pageOf.parent;
+const bands = pageOf ? pageOf.children.filter((c) => c.type === "SECTION") : [];
+for (let i = 0; i < bands.length; i++) {
+  for (let j = i + 1; j < bands.length; j++) {
+    const a = bands[i], b = bands[j];
+    if (a.x + a.width > b.x && b.x + b.width > a.x && a.y + a.height > b.y && b.y + b.height > a.y) {
+      add("section-overlap", a, "overlaps " + b.name);
+    }
+  }
+}
+
+// 6. Content drift. One entity, one set of facts, in every frame it appears in.
 //    Prices and images are what drift, because they are set per frame by hand.
 if (ENTITIES.length) {
   const frames = ("children" in root ? root.children : []).filter((c) => c.type === "FRAME");
@@ -172,7 +202,7 @@ if (STRICT) {
 
 const counts = {};
 for (const f of findings) counts[f.rule] = (counts[f.rule] || 0) + 1;
-const BLOCKING = ["default-surface", "flow-overlap", "overlap", "escapes-clip", "content-drift"];
+const BLOCKING = ["default-surface", "flow-overlap", "overlap", "escapes-clip", "escapes-section", "section-overlap", "content-drift"];
 return {
   target: root.name,
   authoredNodes: nodes.length,

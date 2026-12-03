@@ -32,6 +32,8 @@ It reports on **authored** nodes only. Anything inside a component instance belo
 | `overlap` | An opaque overlay covers text inside the same card | A control positioned against one content length collides when the content changes. A sheet or toast over the screen behind it is fine, so only same-card collisions fail |
 | `flow-overlap` | Two siblings in one auto-layout flow intersect | In flow this is always a bug |
 | `escapes-clip` | A text node sits outside its clipping ancestor | A clipped label reads as a glitch. Containers pushed sideways are horizontal scroll and do not fail |
+| `escapes-section` | A Section's child sits outside the Section's bounds | A Section positions its children from its own origin. Page coordinates handed to a child land offset by the Section's x and y, so the frames drift out of the band that names them |
+| `section-overlap` | Two Sections on the page intersect | Bands of work stacked on each other are unreadable at page zoom however correct each frame is |
 | `content-drift` | One entity shows different images across frames | The same listing wearing three different seat views destroys the comparison the work exists to support |
 
 ## Strict rules, opt in
@@ -42,10 +44,11 @@ Money is strict-only for a second reason: a cart row showing a total where a lis
 
 ## Prevent, don't just detect
 
-Two of these cost less to avoid than to find. Both live in `skills/craft-surface/`.
+Three of these cost less to avoid than to find. The first two live in `skills/craft-surface/`.
 
 - **Surfaces.** Clear `fills` on every layout wrapper at creation. A container that only arranges children paints nothing.
 - **Overlays.** Measure the anchor in the same call that places the overlay, and again after any content change. Content length moves layout. A hardcoded offset stays put.
+- **Sections.** Position a Section's children from the Section's own origin, starting at the padding you chose, never in page coordinates. Set the Section's `x` and `y` once, then lay the children out in the local frame. Read a child's `x` back after placing it: a value near the Section's page position means you used the wrong origin.
 
 ## Outside its scope
 
