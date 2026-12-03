@@ -89,4 +89,4 @@ A real pack carries platform facts, brand voice, domain logic, assets, and a ref
 - **Domain logic:** none. Every label, price, status, and score in work built here is placeholder and must be marked as placeholder. Real domain logic is a signal the work belongs in a product pack.
 - **Assets:** none, no logos and no icon set. For icons use an unmodified open set (Lucide, Phosphor, or the platform's own) and name which one.
 - **Reference set:** no ring 1. `gather-references` gets nothing from this pack; the brief names the references or there aren't any.
-- **Also missing:** motion tokens, chart colors (use the `dataviz` skill's palette and say so), dark mode.
+- **Also missing:** dark mode. Chart colors exist as `--chart-1`…`5`; for anything beyond five series use the `dataviz` skill's palette and say so.
