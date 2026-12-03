@@ -37,7 +37,10 @@ When it's ambiguous, say which one you're treating it as and keep going. An expl
 Steps 1 through 4 apply to both kinds. Step 5 is production. Steps 6 and 7 apply to both.
 
 1. **Name the context pack, then read its `design.md`.** That file has the facts you build from: tokens, type scale, and brand assets.
-2. **Start from real material.** Prefer a live product component or a Figma frame over a blank page. Ask for the source if none is given.
+2. **Start from real material, and deliver at the scope you were given.** Prefer a live product component or a Figma frame over a blank page. Ask for the source if none is given.
+   - **A full screen in means full screens out.** When the starting template is a page, every frame you deliver is that page, not the panel or module you are changing. Cropping to the part you touched hides what competes with it, and where something sits on the page is usually the question the exploration exists to answer.
+   - **Cover every breakpoint the source ships.** If the template has desktop and mobile web frames, both get built. A bottom sheet, a sticky CTA, and a collapsed map are the whole constraint on mobile, and none of it shows up in a desktop crop.
+   - **Scope down only when asked.** Narrowing to a component or a single breakpoint is Danny's call. If the frame count looks heavy, say so and propose fewer directions rather than smaller frames.
 3. **Explore a range, then narrow.** Produce a few distinct directions side by side. Don't polish until one is chosen.
    - **Each direction needs a name and a divergence axis, stated before anything is drawn.** The axis is what the direction answers differently: layout, density, hierarchy, interaction model, how much it asks of the user. Name directions for what they are ("Dense", "Editorial", "Guided"), never "Option A/B/C".
    - **No two directions occupy the same axis position.** Three versions of one screen with small modifications is a failed exploration, not three options. If two collapse into each other while you build, cut one and say so.

@@ -53,10 +53,17 @@ Four steps:
 
 ## Promotion
 
-A cluster becomes a proposed diff only if it cites **two or more incidents across two or more
+A cluster becomes a proposed diff if it cites **two or more incidents across two or more
 sessions**. Everything below that threshold goes to a `## Watching` section that carries
-forward into the next retro unchanged. One incident is an anecdote, and a rule written from an
-anecdote costs context in every future session to prevent something that happened once.
+forward into the next retro unchanged. One incident the harness spotted by itself is an
+anecdote, and a rule written from an anecdote costs context in every future session to prevent
+something that happened once.
+
+The threshold governs the harness, not Danny. When he points at a break and asks for the fix,
+that is the promotion, and the count is irrelevant. He is the one who sees every session, so
+a correction from him already carries the evidence the threshold is a proxy for. Quoting the
+rule back at him makes him relitigate his own process, which is the thing this loop exists to
+spare him.
 
 The reverse runs at the same time. Any rule with zero triggers across the window is flagged
 under `## Candidates for deletion`. An unenforced rule is pure context cost, and a file long

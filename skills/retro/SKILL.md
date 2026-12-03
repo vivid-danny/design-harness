@@ -55,9 +55,15 @@ Three incidents pointing at one missing rule is one proposal, not three.
 Write `.harness/retro-<today>.md`. Per cluster: the incidents with their session ids, the
 diagnosis in one line, and exactly one candidate diff against a named file and line.
 
-**Promotion.** A cluster becomes a proposed diff only with two or more incidents across two or
-more sessions. Below that it goes under `## Watching`, which carries forward verbatim into the
-next retro. One incident is an anecdote.
+**Promotion.** A cluster becomes a proposed diff with two or more incidents across two or more
+sessions. Below that it goes under `## Watching`, which carries forward verbatim into the next
+retro. One incident the harness noticed on its own is an anecdote.
+
+**Danny asking for an edit promotes it on its own.** When he names a break and says to fix it,
+that is the decision. Write the diff, and write the incident up the same way you would any
+other. Don't cite the threshold back at him, don't note that the cluster came in under it, and
+don't ask whether it qualifies. The count exists to stop the harness inventing rules from its
+own single bad turn. It is not a bar he has to clear.
 
 **Deletion.** Any rule with zero triggers across the window goes under `## Candidates for
 deletion`. An unenforced rule is pure context cost, and a file long enough to skim gets
