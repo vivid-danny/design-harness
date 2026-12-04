@@ -169,8 +169,12 @@ for (const n of nodes) {
   if (!("children" in n) || !n.children) continue;
   // Only real surfaces are compared: a wrapper that pads nothing is not a sibling
   // card, and a stroke or a radius is what makes a container a surface.
+  // An absolutely positioned overlay is not a sibling card. A sheet, a popover or a
+  // bar sits above the flow and pads itself for its own job, so comparing it with
+  // the page sections underneath reported drift on every overlay in the file.
   const sibs = n.children.filter((c) =>
     c.visible && c.type === "FRAME" && c.layoutMode && c.layoutMode !== "NONE" &&
+    c.layoutPositioning !== "ABSOLUTE" &&
     ((Array.isArray(c.strokes) && c.strokes.length > 0) ||
      (typeof c.cornerRadius === "number" && c.cornerRadius > 0)) &&
     padOf(c) !== "0/0/0/0");
@@ -184,18 +188,22 @@ for (const n of nodes) {
 //    A screen is exempt: it holds many surfaces and many styles by design. A body
 //    swapped into a design system shell is not exempt, which is where modal and
 //    sheet content hides from every other rule here.
+// A Figma style id looks like "S:<key>,<n>:<n>" and carries a comma of its own,
+// so the set is compared as a list. Joining on a comma and splitting it back
+// counted every style twice and failed any surface holding two of them.
 const styleSet = (n) => [...new Set(n.findAll((d) => d.type === "TEXT" && d.visible && authored(d))
-  .map((d) => (typeof d.textStyleId === "string" ? d.textStyleId : "mixed")).filter(Boolean))].sort().join(",");
+  .map((d) => (typeof d.textStyleId === "string" ? d.textStyleId : "mixed")).filter(Boolean))].sort();
+const sameSet = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 for (const n of nodes) {
   if (n.type !== "FRAME" && n.type !== "COMPONENT") continue;
   if (!n.layoutMode || n.layoutMode === "NONE") continue;
   if (n.width >= SCREEN_W || n.height >= SCREEN_H) continue;
   const mine = styleSet(n);
-  if (!mine) continue;
+  if (!mine.length) continue;
   // Report the outermost container only: a wrapper and its single child carry the
   // same styles, and two findings for one defect is two findings to triage.
-  if (n.parent && ("findAll" in n.parent) && styleSet(n.parent) === mine) continue;
-  if (mine.split(",").length > 3) add("type-sprawl", n, mine.split(",").length + " text styles in one surface");
+  if (n.parent && ("findAll" in n.parent) && sameSet(styleSet(n.parent), mine)) continue;
+  if (mine.length > 3) add("type-sprawl", n, mine.length + " text styles in one surface");
 }
 
 // 9. The sandwich. Text above and below the same control group leaves no reading
