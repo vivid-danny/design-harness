@@ -122,6 +122,8 @@ There is no "Good" tier. Exactly 10.0 is reserved for the single best deal, usua
 
 **Money:** format with the correct currency and locale. Never hand-format prices.
 
+**Prices move, so never promise one.** Listings are a live marketplace and the get-in price changes hour to hour. Interface copy states what the product will do, never what a price will be: no target dollar amount a shopper could hold us to, no guaranteed percentage, no "you'll pay $X". Show today's price as today's price and keep the promise about the notification rather than the number.
+
 **Images:** no new images in the repo. CDN images via Cloudinary (`media.vsstatic.com`, with `f_auto,q_auto,w_*,dpr_auto`).
 
 ## 6. Accessibility
